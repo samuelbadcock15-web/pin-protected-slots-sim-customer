@@ -1551,18 +1551,7 @@
     }
 
     function updateHud() {
-  const badge = document.getElementById('hudPinBadge');
-  const sub = document.getElementById('hudPlayerSummary');
-  const modeTitle = document.getElementById('hudModeTitle');
-
-  modeTitle.textContent = 'Customer Mode (Penumbra OS)';
-  const tierLabel = state.accountOnHold
-    ? 'ACCOUNT ON HOLD'
-    : (isIdentityExcluded()
-      ? 'SATSE EXCLUDED'
-      : (state.checkedInAsMember ? `Member (${escapeHtml(getMemberDisplayName())})` : (state.isRegisteredMember ? 'Registered Member' : 'Guest')));
-  const vTag = state.guestCashVoucher ? ` | Voucher: £${state.guestCashVoucher.amount}` : '';
-  sub.textContent = `Cash: £${state.cashWallet}${vTag} | eWallet: £${state.mobileAccountBalance} | ${tierLabel}`;
+      const badge = document.getElementById('hudPinBadge');
 
       if (state.pinExpiredFromSystem) {
         badge.className = 'pin-status-badge';
