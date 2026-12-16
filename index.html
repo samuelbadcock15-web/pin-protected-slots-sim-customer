@@ -1117,7 +1117,6 @@
 
     <div class="hud-card">
       <div class="pin-status-badge" id="hudPinBadge">🔒 NO PIN</div>
-      <button class="hud-pill-btn" onclick="openModal('audit')">📋 Paper Trail</button>
     </div>
   </header>
 
@@ -1436,14 +1435,6 @@
         { time: nowTime(), label: 'Initialized High-Street Simulation', amount: 'READY', level: 'info' }
       ],
 
-      auditLogs: [
-        {
-          time: nowTime(),
-          tag: 'DATA PROTECTION NOTICE',
-          msg: 'Kiosk check-in is strictly Member or Guest only (no member registration at kiosk). Register at Reception or on Penumbra OS.',
-          level: 'green'
-        }
-      ],
       nearestTarget: 'phone',
       nearestSlotId: 2
     };
@@ -1514,9 +1505,7 @@
       box._t = setTimeout(() => { box.style.display = 'none'; }, 4200);
     }
 
-    function logAudit(tag, msg, level = 'info') {
-      state.auditLogs.unshift({ time: nowTime(), tag, msg, level });
-    }
+    function logAudit() {}
 
     function logPocket(label, amount, level = 'info') {
       state.pocketHistory.unshift({ time: nowTime(), label, amount, level });
@@ -5118,9 +5107,6 @@
       } else if (type === 'coffeeMachine') {
         titleEl.innerHTML = '☕ Coffee Machine';
         renderCoffeeMachineModal(bodyEl);
-      } else if (type === 'audit') {
-        titleEl.innerHTML = '📋 Tamper-Proof Venue & Regulator Paper Trail';
-        renderAuditModal(bodyEl);
       }
     }
 
@@ -6386,20 +6372,6 @@
           </div>
         </div>
         <button class="action-btn-full secondary center" onclick="closeModal()">OK</button>
-      `;
-    }
-
-    function renderAuditModal(el) {
-      const rows = state.auditLogs.map(item => `
-        <div class="log-row ${item.level}">
-          <div><strong>[${item.tag}]</strong> ${item.msg}</div>
-          <span style="font-family:var(--font-mono);color:#94a3b8;white-space:nowrap">${item.time}</span>
-        </div>`).join('');
-      el.innerHTML = `
-        <div class="info-box">
-          <strong>Tamper-Proof Paper Trail:</strong> Every Reception registration, self-exclusion form signature, check-in, coffee delivery, Penumbra OS / SATSE action, phone shop purchase, guest cash-out voucher, and PIN unlock/re-entry/expiry event is logged automatically.
-        </div>
-        <div class="history-scroll" style="max-height:260px">${rows}</div>
       `;
     }
 
