@@ -148,6 +148,33 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
+    .hud-home-link {
+      text-decoration: none;
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 9px 12px;
+      gap: 6px;
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
+    }
+
+    .hud-home-link:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .hud-home-link:active {
+      transform: scale(0.96);
+    }
+
+    .hud-home-arrow {
+      font-size: 0.95rem;
+      line-height: 1;
+      color: var(--cyan);
+    }
+
     .brand-icon {
       width: 28px;
       height: 28px;
@@ -1102,6 +1129,11 @@
 
   <!-- TOP HUD -->
   <header class="hud-top">
+    <a class="hud-card hud-home-link" href="https://pin-gated-slots-faq-sim.onrender.com/" aria-label="Go to Home">
+      <span class="hud-home-arrow" aria-hidden="true">←</span>
+      <span>HOME</span>
+    </a>
+
     <div class="hud-card">
       <div class="brand-icon">PIN</div>
       <div class="brand-text">
