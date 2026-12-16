@@ -5723,7 +5723,6 @@
           <button class="pen-os-btn" onclick="setPenumbraScreen('auth')">
             ${state.isRegisteredMember ? 'MEMBER SYNC (PRE-FILLED)' : 'MEMBER SYNC'}
           </button>
-          <button class="pen-os-btn cyan-btn" onclick="setPenumbraScreen('guestScan')">GUEST OPTICAL SCAN</button>
           <button class="pen-os-btn" onclick="setPenumbraScreen('chat')">LIVE COMMS</button>
           <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">SATSE SELF-EXCLUSION PORTAL</button>
           <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('ieBrowser')">◀ BACK TO IE FAVOURITES</button>
@@ -5765,27 +5764,7 @@
           </form>
           <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('auth')">BACK</button>
         `;
-      } else if (scr === 'guestScan') {
-        screenHtml = `
-          <div style="text-align:center;">
-            <h3 style="margin-bottom:6px;">GUEST OPTICAL SCAN</h3>
-            <div style="width:76px; height:76px; border:2px solid #00FFFF; margin:6px auto; display:grid; place-items:center; font-size:2rem; background:#0a1414;">👤</div>
-            <p style="font-size:0.65rem; color:#00FFFF; margin-bottom:10px;">GUEST SCAN ISSUES SINGLE-USE PIN FOR MACHINE UNLOCK</p>
-            <button class="pen-os-btn" onclick="runPenumbraOpticalScan()">RUN DATABASE SCAN</button>
-            <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('start')">BACK</button>
-          </div>
-        `;
-      } else if (scr === 'guestPinResult') {
-        screenHtml = `
-          <div style="text-align:center; padding:10px 4px;">
-            <h3 style="color:#20C20E; margin-bottom:6px;">GUEST SCAN CLEAR</h3>
-            <p style="font-size:0.68rem; color:#cbd5e1; margin-bottom:10px;">30m TIMER STARTS ON MACHINE UNLOCK — ENTER PIN:</p>
-            <div style="font-size:2rem; font-weight:900; color:#00FFFF; letter-spacing:0.2em; border:2px solid #00FFFF; padding:10px; border-radius:10px; margin-bottom:12px;">
-              ${escapeHtml(state.issuedPin || '')}
-            </div>
-            <button class="pen-os-btn cyan-btn" onclick="closeModal()">PUT PHONE AWAY &amp; ENTER PIN</button>
-          </div>
-        `;
+      
       } else if (scr === 'scanning') {
         screenHtml = `
           <div style="text-align:center; padding:18px 6px;">
