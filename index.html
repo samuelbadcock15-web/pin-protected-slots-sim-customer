@@ -1144,7 +1144,6 @@
 
     <div class="hud-card">
       <button class="hud-pill-btn danger" id="hudPortalBtn" onclick="openPenumbraPhoneToSatse()">🌐 Exclusion Portal</button>
-      <button class="hud-pill-btn cyan" id="hudPrimaryToolBtn" onclick="openPenumbraPhoneModal()">📱 Mobile Phone</button>
     </div>
 
     <div class="hud-card">
@@ -3525,8 +3524,89 @@
       phoneHolder.visible = hasSelfiePhone;
       rArmP.add(phoneHolder);
       grp.add(rArmP);
+// Back-pocket wallet (left hip) + back-pocket phone (right hip) on player
+      const walletHit = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.34, 0.24),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      walletHit.position.set(-0.18, 0.70, 0.24);
+      walletHit.visible = false;
+      grp.add(walletHit);
 
-      return { grp, torso, headPivot, hair, capGroup, glasses, lLegP, rLegP, lArmP, rArmP, phoneHolder, jMat, hMat, eMat, markMesh };
+      const pocketWalletGrp = new THREE.Group();
+      pocketWalletGrp.position.set(-0.18, 0.68, 0.20);
+      pocketWalletGrp.visible = false;
+
+      const walletPouch = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.20, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.55 })
+      );
+      pocketWalletGrp.add(walletPouch);
+
+      const cashBill1 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.055, 0.045),
+        new THREE.MeshBasicMaterial({ color: 0x10b981 })
+      );
+      cashBill1.position.set(0, 0.11, 0.005);
+      pocketWalletGrp.add(cashBill1);
+
+      const cashBill2 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.17, 0.045, 0.04),
+        new THREE.MeshBasicMaterial({ color: 0x34d399 })
+      );
+      cashBill2.position.set(0, 0.135, -0.005);
+      pocketWalletGrp.add(cashBill2);
+
+      const cardWindowBacking = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.16, 0.10),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a })
+      );
+      cardWindowBacking.position.set(0, -0.01, 0.032);
+      pocketWalletGrp.add(cardWindowBacking);
+
+      const debitCardMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.14, 0.082),
+        new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+      );
+      debitCardMesh.position.set(0, -0.01, 0.033);
+      pocketWalletGrp.add(debitCardMesh);
+
+      const cardStripe = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.14, 0.018),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      );
+      cardStripe.position.set(0, 0.015, 0.034);
+      pocketWalletGrp.add(cardStripe);
+
+      grp.add(pocketWalletGrp);
+
+      const pocketPhoneHit = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.38, 0.24),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      pocketPhoneHit.position.set(0.18, 0.72, 0.24);
+      pocketPhoneHit.visible = false;
+      grp.add(pocketPhoneHit);
+
+      const pocketPhoneGrp = new THREE.Group();
+      pocketPhoneGrp.position.set(0.18, 0.72, 0.20);
+      pocketPhoneGrp.visible = false;
+
+      const pocketPhoneBody = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.26, 0.04),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.6 })
+      );
+      pocketPhoneGrp.add(pocketPhoneBody);
+
+      const pocketPhoneGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.10, 0.17),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      pocketPhoneGlow.position.set(0, 0.02, 0.022);
+      pocketPhoneGrp.add(pocketPhoneGlow);
+
+      grp.add(pocketPhoneGrp);
+      return { grp, torso, headPivot, hair, capGroup, glasses, lLegP, rLegP, lArmP, rArmP, phoneHolder, jMat, hMat, eMat, markMesh, pocketWalletGrp, walletHit, pocketPhoneGrp, pocketPhoneHit };
     }
 
     const playerRig = createCharacterMesh({
@@ -3539,6 +3619,12 @@
       hasGlasses: false
     }, state.hairColor, true);
     const player = playerRig.grp;
+    playerRig.pocketWalletGrp.visible = true;
+    playerRig.walletHit.visible = true;
+    playerRig.pocketPhoneGrp.visible = true;
+    playerRig.pocketPhoneHit.visible = true;
+    registerInteractable(playerRig.walletHit, { interactType: 'wallet' });
+    registerInteractable(playerRig.pocketPhoneHit, { interactType: 'phone' });
     player.position.set(0, 0, 7.5);
     scene.add(player);
 
@@ -3702,7 +3788,7 @@
       pointer.x = (cx / window.innerWidth) * 2 - 1;
       pointer.y = -(cy / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      const hits = raycaster.intersectObjects(interactiveMeshes, true);
       if (hits.length > 0) {
         const hit = hits[0];
         const data = hit.object.userData;
@@ -4796,12 +4882,12 @@
           btn.textContent = '💷 Cash / Cash Out';
         }
       } else {
-        state.nearestTarget = 'phone';
+        state.nearestTarget = 'wallet';
         const inWifi = isInStoreWifiRange();
         lbl.textContent = inWifi
-          ? '📶 In Venue Wi-Fi — Open Phone -> Internet Explorer -> Penumbra OS (in Favourites)'
-          : 'UK High Street — Open Mobile Phone (IE Favourites has Penumbra OS, plus Contacts & SMS)';
-        btn.textContent = '📱 Mobile Phone';
+          ? '📶 In Venue Wi-Fi — Tap back-pocket Phone for Penumbra OS, or back-pocket Wallet for Cash & Card'
+          : 'UK High Street — Tap character’s right back pocket for Phone or left back pocket for Wallet';
+        btn.textContent = '👛 Wallet';
       }
     }
 
@@ -5086,6 +5172,7 @@
         activePhone.screen = 'lockdown';
       }
       openModal('phone');
+      playerRig.rArmP.rotation.x = 1.65;
     }
 
     function openPenumbraPhoneToSatse() {
@@ -5139,6 +5226,9 @@
       } else if (type === 'coffeeMachine') {
         titleEl.innerHTML = '☕ Coffee Machine';
         renderCoffeeMachineModal(bodyEl);
+      } else if (type === 'wallet') {
+        titleEl.innerHTML = '👛 Back-Pocket Wallet — Cash &amp; Debit Card';
+        renderWalletModal(bodyEl);
       }
     }
 
@@ -6406,7 +6496,23 @@
         <button class="action-btn-full secondary center" onclick="closeModal()">OK</button>
       `;
     }
+function renderWalletModal(el) {
+      const voucherLine = state.guestCashVoucher
+        ? `<div class="log-row amber"><span>Held Guest Voucher (${escapeHtml(state.guestCashVoucher.code)})</span><strong>£${state.guestCashVoucher.amount.toFixed(2)}</strong></div>`
+        : `<div class="log-row"><span>Held Guest Voucher</span><strong>NONE</strong></div>`;
 
+      el.innerHTML = `
+        <div class="info-box">
+          <strong>Leather Wallet (Left Back Pocket):</strong><br/>
+          Holder: <strong>${escapeHtml(getMemberDisplayName())}</strong> • Card: <strong>${escapeHtml(state.selectedBankName)} (•••• 4829)</strong>
+        </div>
+        <div class="log-row green"><span>Physical Cash in Wallet</span><strong>£${state.cashWallet}</strong></div>
+        <div class="log-row"><span>Linked Bank Balance</span><strong>£${state.bankBalance}</strong></div>
+        <div class="log-row"><span>Penumbra eWallet Balance</span><strong>£${state.mobileAccountBalance}</strong></div>
+        ${voucherLine}
+        <button class="action-btn-full secondary center" style="margin-top:10px" onclick="closeModal()">Put Wallet Back</button>
+      `;
+    }
     function closeModal() {
       document.getElementById('modalBackdrop').classList.remove('open');
     }
