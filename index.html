@@ -1566,7 +1566,6 @@
       const badge = document.getElementById('hudPinBadge');
       const sub = document.getElementById('hudPlayerSummary');
       const modeTitle = document.getElementById('hudModeTitle');
-      const primaryBtn = document.getElementById('hudPrimaryToolBtn');
       const portalBtn = document.getElementById('hudPortalBtn');
 
       modeTitle.textContent = 'Customer Mode (Penumbra OS)';
@@ -1577,9 +1576,6 @@
           : (state.checkedInAsMember ? `Member (${escapeHtml(getMemberDisplayName())})` : (state.isRegisteredMember ? 'Registered Member' : 'Guest')));
       const vTag = state.guestCashVoucher ? ` | Voucher: £${state.guestCashVoucher.amount}` : '';
       sub.textContent = `Cash: £${state.cashWallet}${vTag} | eWallet: £${state.mobileAccountBalance} | ${tierLabel}`;
-      primaryBtn.innerHTML = state.additionalPhonesBought > 0 ? '📱 Mobile Phones (2)' : '📱 Mobile Phone';
-      primaryBtn.className = 'hud-pill-btn cyan';
-      primaryBtn.onclick = () => openPenumbraPhoneModal();
       portalBtn.style.display = 'inline-flex';
 
       if (state.pinExpiredFromSystem) {
