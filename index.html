@@ -1266,8 +1266,8 @@
     const PREFILLED_MEMBER_DETAILS = {
       name: 'Kalean Vex',
       dob: '1996-04-18',
-      phone: '07700 900814',
-      address: '14 High Street, Gateshead, NE8 1EP'
+      phone: '07700 900***',
+      address: '** High Street, Gateshead, NE8 1EP'
     };
 
     const SLOT_COORDS = [
@@ -2049,6 +2049,9 @@
       const h = handsetCanvas.height;
 
       if (state.selfieStage !== 'idle') {
+        const liveAngle = state.selfieStage === 'lookLeft'
+          ? -0.35
+          : (state.selfieStage === 'lookRight' ? 0.35 : state.selfieHeadAngle);
         let sub = 'LOOK LEFT  (Press [A] or ◀ Turn)';
         let foot = 'STEP 1/2: TURN HEAD LEFT';
         if (state.selfieStage === 'lookRight') {
@@ -2071,7 +2074,7 @@
         ctx.scale(scale, scale);
 
         renderLiveFaceMirror(ctx, 512, 512, {
-          headAngle: state.selfieHeadAngle,
+          headAngle: liveAngle,
           stage: state.selfieStage,
           flashIntensity: state.selfieFlashIntensity,
           headerTitle: 'SELFIE • FACE VALIDATION',
@@ -5731,39 +5734,54 @@
         const alreadyReg = Boolean(state.isRegisteredMember && state.webAccount);
         screenHtml = `
           <h3 style="text-align:center; margin-bottom:4px;">MEMBER SYNC</h3>
-          <p style="text-align:center; font-size:0.62rem; color:#888; margin-bottom:8px;">LOG IN OR REGISTER (CHECKS EXCLUSION &amp; ID)</p>
+          <p style="text-align:center; font-size:0.62rem; color:#888; margin-bottom:8px;">
+            ${alreadyReg ? 'REGISTERED MEMBER ON FILE — LOG IN TO SYNC' : 'REGISTER FIRST TO ENABLE LOG IN & SYNC'}
+          </p>
           <label class="pen-label">OPERATIVE NAME</label>
-          <input class="pen-input" type="text" id="penAuthName" value="${escapeHtml(getMemberDisplayName())}">
+          <input class="pen-input" type="text" id="penAuthName" value="" placeholder="ENTER FULL NAME">
           <label class="pen-label">EMAIL</label>
-          <input class="pen-input" type="text" id="penAuthEmail" value="k.vance@penumbra-recon.qnt">
-          <button class="pen-os-btn" onclick="penumbraMemberSync(true)">LOG IN &amp; SYNC</button>
-          <button class="pen-os-btn cyan-btn" onclick="setPenumbraScreen('register')">
-            ${alreadyReg ? 'REGISTER NEW ACCOUNT' : 'REGISTER NEW ACCOUNT (FLASH ID)'}
-          </button>
+          <input class="pen-input" type="text" id="penAuthEmail" value="" placeholder="ENTER EMAIL ADDRESS">
+          <button class="pen-os-btn" ${alreadyReg ? '' : 'disabled'} onclick="penumbraMemberSync(true)">LOG IN &amp; SYNC</button>
+          <button class="pen-os-btn cyan-btn" onclick="setPenumbraScreen('register')">REGISTER NEW ACCOUNT (FLASH ID)</button>
           <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('start')">BACK</button>
         `;
       } else if (scr === 'register') {
-        screenHtml = `
-          <h3 style="text-align:center; margin-bottom:6px; color:#00FFFF;">REGISTER MEMBERSHIP</h3>
-          <form onsubmit="submitPenumbraRegistration(event)">
-            <label class="pen-label">FULL NAME</label>
-            <input class="pen-input" id="penRegName" type="text" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.name)}" required>
-            <label class="pen-label">DATE OF BIRTH</label>
-            <input class="pen-input" id="penRegDob" type="date" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.dob)}" required>
-            <label class="pen-label">TELEPHONE</label>
+     const idDone = Boolean(state.idFlashedVerified);
+     const photoDone = Boolean(state.selfieVerified);
+     const canAddPhoto = idDone && !photoDone;
+     const canComplete = idDone && photoDone;
+
+     const idBtnStyle = idDone
+       ? 'background:#111;border-color:#444;color:#666;cursor:not-allowed;'
+       : '';
+     const photoBtnStyle = canAddPhoto
+       ? ''
+       : 'background:#111;border-color:#444;color:#666;cursor:not-allowed;';
+     const submitBtnStyle = canComplete
+       ? ''
+       : 'background:#111;border-color:#444;color:#666;cursor:not-allowed;';
+
+     screenHtml = `
+       <h3 style="text-align:center; margin-bottom:6px; color:#00FFFF;">REGISTER MEMBERSHIP</h3>
+       <form onsubmit="submitPenumbraRegistration(event)">
+         <label class="pen-label">FULL NAME</label>
+         <input class="pen-input" id="penRegName" type="text" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.name)}" required>
+         <label class="pen-label">DATE OF BIRTH</label>
+         <input class="pen-input" id="penRegDob" type="date" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.dob)}" required>
+         <label class="pen-label">TELEPHONE</label>
             <input class="pen-input" id="penRegPhone" type="tel" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.phone)}" required>
             <label class="pen-label">HOME ADDRESS</label>
             <input class="pen-input" id="penRegAddress" type="text" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.address)}" required>
-            <button class="pen-os-btn cyan-btn" type="button" onclick="state.idFlashedVerified=true; sfxShutter(); renderPhoneModal(document.getElementById('modalBody')); showToast('🪪 Passport photo matched live camera (not stored).');">
-              ${state.idFlashedVerified ? '✅ ID FLASHED & PHOTO MATCHED (NOT STORED)' : '🪪 FLASH ID / PASSPORT (COMPARE PHOTO)'}
-            </button>
-            <button class="pen-os-btn amber-btn" type="button" onclick="startSelfiePhotoCapture()">
-              ${state.selfieVerified ? '✅ LIVE SELFIE VERIFIED' : '📸 ADD PHOTO (RAISE PHONE & TURN HEAD)'}
-            </button>
-            <button class="pen-os-btn" type="submit">COMPLETE REGISTRATION</button>
-          </form>
-          <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('auth')">BACK</button>
-        `;
+         <button class="pen-os-btn cyan-btn" type="button" style="${idBtnStyle}" ${idDone ? 'disabled' : ''} onclick="state.idFlashedVerified=true; sfxShutter(); renderPhoneModal(document.getElementById('modalBody')); showToast('Passport photo matched live camera (not stored).');">
+           ${idDone ? 'ID FLASHED & PHOTO MATCHED' : 'FLASH ID / PASSPORT (COMPARE PHOTO)'}
+         </button>
+         <button class="pen-os-btn amber-btn" type="button" style="${photoBtnStyle}" ${canAddPhoto ? '' : 'disabled'} onclick="startSelfiePhotoCapture()">
+           ${photoDone ? 'LIVE SELFIE VERIFIED' : 'ADD PHOTO (RAISE PHONE & TURN HEAD)'}
+         </button>
+         <button class="pen-os-btn" type="submit" style="${submitBtnStyle}" ${canComplete ? '' : 'disabled'}>COMPLETE REGISTRATION</button>
+       </form>
+       <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('auth')">BACK</button>
+     `;
       
       } else if (scr === 'scanning') {
         screenHtml = `
@@ -6556,16 +6574,18 @@ function renderWalletModal(el) {
       if (!modalOpen && !dialogueOpen) {
         if (selfieLockedMode) {
           playerRig.phoneHolder.visible = true;
-          playerRig.rArmP.rotation.x = THREE.MathUtils.lerp(playerRig.rArmP.rotation.x, 2.35, dt * 10);
-          playerRig.rArmP.rotation.z = THREE.MathUtils.lerp(playerRig.rArmP.rotation.z, 0.25, dt * 10);
-          playerRig.phoneHolder.rotation.x = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.x, -0.35, dt * 10);
-          playerRig.phoneHolder.rotation.y = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.y, 0.45, dt * 10);
-          playerRig.phoneHolder.scale.setScalar(THREE.MathUtils.lerp(playerRig.phoneHolder.scale.x, 1.9, dt * 10));
-          playerRig.headPivot.rotation.y = THREE.MathUtils.lerp(
-            playerRig.headPivot.rotation.y,
-            state.selfieStage === 'lookLeft' ? -0.38 : (state.selfieStage === 'lookRight' ? 0.38 : 0),
-            dt * 8
-          );
+          playerRig.rArmP.rotation.x = THREE.MathUtils.lerp(playerRig.rArmP.rotation.x, 1.85, dt * 10);
+          playerRig.rArmP.rotation.z = THREE.MathUtils.lerp(playerRig.rArmP.rotation.z, 0.12, dt * 10);
+          playerRig.phoneHolder.position.set(0, -0.66, -0.14);
+          playerRig.phoneHolder.rotation.x = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.x, -1.55, dt * 10);
+          playerRig.phoneHolder.rotation.y = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.y, 0.25, dt * 10);
+          playerRig.phoneHolder.scale.setScalar(THREE.MathUtils.lerp(playerRig.phoneHolder.scale.x, 1.85, dt * 10));
+
+          const targetHeadYaw = state.selfieStage === 'lookLeft'
+            ? -0.45
+            : (state.selfieStage === 'lookRight' ? 0.45 : 0);
+          playerRig.headPivot.rotation.y = THREE.MathUtils.lerp(playerRig.headPivot.rotation.y, targetHeadYaw, dt * 9);
+
           drawHandsetPhoneScreen();
           advanceSelfieCapture(dt);
         } else if (!cameraLockedMode) {
