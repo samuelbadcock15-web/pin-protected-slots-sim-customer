@@ -7,7 +7,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & FULLSCREEN VIEWPORT RESET
+1. DESIGN TOKENS & FULLSCREEN VIEWPORT RESET
        ========================================================================== */
     :root {
       --bg-glass: rgba(9, 14, 26, 0.88);
@@ -66,7 +66,7 @@
     }
 
     /* ==========================================================================
-       2. MINIMAL START OVERLAY (CUSTOMER ENTRY)
+2. MINIMAL START OVERLAY (CUSTOMER ENTRY)
        ========================================================================== */
     .start-overlay {
       position: fixed;
@@ -117,7 +117,7 @@
     }
 
     /* ==========================================================================
-       3. TOP HUD BAR
+3. TOP HUD BAR
        ========================================================================== */
     .hud-top {
       position: fixed;
@@ -175,29 +175,6 @@
       color: var(--cyan);
     }
 
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--cyan), #2563eb);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 0.72rem;
-      color: #fff;
-    }
-
-    .brand-text h2 {
-      font-size: 0.79rem;
-      font-weight: 800;
-    }
-
-    .brand-text span {
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      display: block;
-    }
-
     .hud-pill-btn {
       background: rgba(30, 41, 59, 0.94);
       border: 1px solid var(--border-subtle);
@@ -214,24 +191,6 @@
 
     .hud-pill-btn:hover {
       border-color: var(--cyan);
-    }
-
-    .hud-pill-btn.cyan {
-      background: linear-gradient(135deg, var(--cyan), #0284c7);
-      color: #03151c;
-      border: none;
-    }
-
-    .hud-pill-btn.amber {
-      background: linear-gradient(135deg, var(--amber), #d97706);
-      color: #1c1002;
-      border: none;
-    }
-
-    .hud-pill-btn.emerald {
-      background: linear-gradient(135deg, var(--emerald), #059669);
-      color: #021a11;
-      border: none;
     }
 
     .hud-pill-btn.danger {
@@ -258,7 +217,7 @@
     }
 
     /* ==========================================================================
-       4. OBJECTIVE PROMPT STACK
+4. OBJECTIVE PROMPT STACK
        ========================================================================== */
     .context-stack {
       position: fixed;
@@ -309,7 +268,7 @@
     }
 
     /* ==========================================================================
-       5. HIGH-STREET MINIMAP RADAR
+5. HIGH-STREET MINIMAP RADAR
        ========================================================================== */
     .minimap-box {
       position: fixed;
@@ -341,7 +300,7 @@
     }
 
     /* ==========================================================================
-       6. SKYRIM / FALLOUT RPG DIALOGUE BOX & SELFIE LIVENESS HUD
+6. SKYRIM / FALLOUT RPG DIALOGUE BOX & SELFIE LIVENESS HUD
        ========================================================================== */
     .rpg-dialogue-backdrop {
       position: fixed;
@@ -476,7 +435,7 @@
     }
 
     /* ==========================================================================
-       7. MOBILE & PC CONTROLS (LEFT CROSSHAIR D-PAD + RIGHT LOOK PAD)
+7. MOBILE & PC CONTROLS (LEFT CROSSHAIR D-PAD + RIGHT LOOK PAD)
        ========================================================================== */
     .controls-layer {
       position: fixed;
@@ -625,7 +584,7 @@
     }
 
     /* ==========================================================================
-       8. INTERACTIVE MODALS, NORMAL PHONE HOME + IE FAVOURITES & PENUMBRA OS
+8. INTERACTIVE MODALS, NORMAL PHONE HOME + IE FAVOURITES & PENUMBRA OS
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -697,11 +656,6 @@
       padding: 12px;
       text-align: center;
       margin-bottom: 10px;
-    }
-
-    .pin-showcase.approved {
-      border-color: var(--emerald);
-      background: rgba(16, 185, 129, 0.12);
     }
 
     .pin-showcase.denied {
@@ -805,15 +759,6 @@
       cursor: pointer;
     }
 
-    .history-scroll {
-      max-height: 155px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.74rem;
-    }
-
     .log-row {
       background: rgba(255, 255, 255, 0.04);
       padding: 7px 9px;
@@ -822,6 +767,8 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
+      font-size: 0.74rem;
+      margin-bottom: 6px;
     }
 
     .log-row.red { border-left-color: var(--crimson); }
@@ -1208,7 +1155,7 @@
 
   <script>
     /* ==========================================================================
-       1. WEB AUDIO API SYNTHESIZER
+1. WEB AUDIO API SYNTHESIZER
        ========================================================================== */
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function unlockAudio() {
@@ -1246,7 +1193,7 @@
     }
 
     /* ==========================================================================
-       2. CUSTOMER SIMULATION STATE (NO STAFF MODE, NO KIOSK REGISTRATION)
+2. CUSTOMER SIMULATION STATE
        ========================================================================== */
     const COFFEE_MENU = [
       { id: 'espresso', name: 'Double Espresso', icon: '☕', color: 0x3b1d0e },
@@ -1312,6 +1259,7 @@
       monthlyDeposited28d: 0,
       mobileAccountBalance: 0,
       limitLocked28d: false,
+      qrCodeActive: false,
 
       isSelfExcluded: false,
       excludedIdentityLocked: false,
@@ -1399,7 +1347,6 @@
       staffBrewTimer: 0,
       staffWalkPhase: 0,
 
-      // Kiosk only allows 'home', 'lookLeft', 'lookRight', 'checking', 'resultPin', 'denied'
       kioskStage: 'home',
       kioskTierChoice: 'guest',
       kioskHeadAngle: 0,
@@ -1578,8 +1525,8 @@
       drawHandsetPhoneScreen();
       syncCoffeeMachineVisuals();
     }
-    /* ==========================================================================
-       3. THREE.JS 3D HIGH STREET, KIOSK (MEMBER & GUEST CHECK-IN ONLY), PC & SLOTS
+/* ==========================================================================
+3. THREE.JS 3D HIGH STREET, KIOSK, PC & SLOTS
        ========================================================================== */
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -2034,7 +1981,7 @@
     }
 
     /* ==========================================================================
-       HELD 3D SMARTPHONE SCREEN CANVAS
+       HELD 3D SMARTPHONE SCREEN CANVAS (LIVE SELFIE + PERSISTENT QR CODE)
        ========================================================================== */
     const handsetCanvas = document.createElement('canvas');
     handsetCanvas.width = 384;
@@ -2082,6 +2029,47 @@
           footerText: foot
         });
         ctx.restore();
+        handsetTexture.needsUpdate = true;
+        return;
+      }
+
+      if (state.qrCodeActive) {
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#20C20E';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(12, 12, w - 24, h - 24);
+
+        ctx.fillStyle = '#20C20E';
+        ctx.font = 'bold 22px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('PENUMBRA MEMBER QR', w / 2, 68);
+
+        const boxSize = 230;
+        const bx = (w - boxSize) / 2;
+        const by = 135;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx - 12, by - 12, boxSize + 24, boxSize + 24);
+
+        const cells = 9;
+        const cellSize = boxSize / cells;
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const isFinder = (r < 3 && c < 3) || (r < 3 && c >= cells - 3) || (r >= cells - 3 && c < 3);
+            const isData = ((r * 7 + c * 13 + (state.issuedPin ? parseInt(state.issuedPin, 10) : 42)) % 3) === 0;
+            if (isFinder || isData) {
+              ctx.fillStyle = '#050811';
+              ctx.fillRect(bx + c * cellSize, by + r * cellSize, cellSize - 1, cellSize - 1);
+            }
+          }
+        }
+
+        ctx.fillStyle = '#00FFFF';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(getMemberDisplayName().toUpperCase(), w / 2, by + boxSize + 52);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '15px sans-serif';
+        ctx.fillText('HOLD UP TO MACHINE QR SCANNER', w / 2, by + boxSize + 82);
         handsetTexture.needsUpdate = true;
         return;
       }
@@ -2136,7 +2124,7 @@
     }
 
     /* ==========================================================================
-       3D KIOSK SCREEN — MEMBER & GUEST CHECK-IN ONLY (NO REGISTRATION AT KIOSK)
+       3D KIOSK SCREEN — MEMBER & GUEST CHECK-IN ONLY
        ========================================================================== */
     const KIOSK_Z = -11.5;
     const kioskCanvas = document.createElement('canvas');
@@ -2452,7 +2440,7 @@
     }
 
     /* ==========================================================================
-       3D SLOT MACHINE FACTORY
+       3D SLOT MACHINE FACTORY (WITH WEIGHTED MAT, CHAIR & WIRED QR SCANNER)
        ========================================================================== */
     const REEL_SYMBOLS = ['🍒', '🍋', '🔔', 'BAR', '7️⃣', '💎'];
     const slotCabinets = [];
@@ -2663,6 +2651,78 @@
       menuBtnMesh.position.set(-0.44, 1.35, 0.86);
       grp.add(menuBtnMesh);
 
+      const cableMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.65, metalness: 0.2 });
+
+      // Weighted mat directly in front of the machine
+      const matBorder = new THREE.Mesh(
+        new THREE.BoxGeometry(1.81, 0.045, 1.51),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6 })
+      );
+      matBorder.position.set(0, 0.018, 1.55);
+      grp.add(matBorder);
+
+      const weightedMat = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 0.04, 1.45),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.15 })
+      );
+      weightedMat.position.set(0, 0.02, 1.55);
+      weightedMat.receiveShadow = true;
+      grp.add(weightedMat);
+
+      // Visible cable running from weighted mat into cabinet base
+      const matCableCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.45, 0.04, 1.05),
+        new THREE.Vector3(0.52, 0.05, 0.78),
+        new THREE.Vector3(0.48, 0.14, 0.58)
+      ]);
+      const matCable = new THREE.Mesh(new THREE.TubeGeometry(matCableCurve, 12, 0.024, 8, false), cableMat);
+      grp.add(matCable);
+
+      // Chair sitting on the weighted mat
+      const chairGrp = new THREE.Group();
+      chairGrp.position.set(0, 0.04, 1.58);
+      const chairSeat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.12, 0.72),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+      );
+      chairSeat.position.y = 0.62;
+      chairSeat.castShadow = true;
+      const chairBack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.68, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+      );
+      chairBack.position.set(0, 1.0, 0.3);
+      chairGrp.add(chairSeat, chairBack);
+      [[-0.3, -0.28], [0.3, -0.28], [-0.3, 0.28], [0.3, 0.28]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.58, 10), cableMat);
+        leg.position.set(lx, 0.29, lz);
+        chairGrp.add(leg);
+      });
+      grp.add(chairGrp);
+
+      // Plug-in QR code scanner on side of cabinet + visible cable
+      const scannerPod = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.34, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.5 })
+      );
+      scannerPod.position.set(1.06, 1.68, 0.48);
+      grp.add(scannerPod);
+
+      const scannerWindow = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.16, 0.16),
+        new THREE.MeshBasicMaterial({ color: 0x00ffff })
+      );
+      scannerWindow.position.set(1.06, 1.68, 0.595);
+      grp.add(scannerWindow);
+
+      const scannerCableCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.06, 1.51, 0.46),
+        new THREE.Vector3(1.16, 1.26, 0.32),
+        new THREE.Vector3(0.96, 1.18, 0.18)
+      ]);
+      const scannerCable = new THREE.Mesh(new THREE.TubeGeometry(scannerCableCurve, 14, 0.022, 8, false), cableMat);
+      grp.add(scannerCable);
+
       scene.add(grp);
 
       const cab = {
@@ -2695,6 +2755,7 @@
       registerInteractable(spinBtnMesh, { interactType: 'spinOrPinCabinet3D', cabinet: cab });
       registerInteractable(body, { interactType: 'openCabinetModal', cabinet: cab });
       registerInteractable(menuBtnMesh, { interactType: 'openCabinetModal', cabinet: cab });
+      registerInteractable(scannerPod, { interactType: 'openCabinetModal', cabinet: cab });
 
       return cab;
     }
@@ -3381,7 +3442,7 @@
     });
 
     /* ==========================================================================
-       4. ARTICULATED CHARACTERS (PLAYER, RECEPTIONIST & DAVE)
+4. ARTICULATED CHARACTERS (PLAYER, RECEPTIONIST & DAVE)
        ========================================================================== */
     function createCharacterMesh(profileOrJacket, hairHex = 0x0f172a, hasSelfiePhone = false) {
       const p = normalizePortraitSpec(profileOrJacket, hairHex);
@@ -3498,7 +3559,8 @@
       phoneHolder.visible = hasSelfiePhone;
       rArmP.add(phoneHolder);
       grp.add(rArmP);
-// Back-pocket wallet (left hip) + back-pocket phone (right hip) on player
+
+      // Back-pocket wallet (left hip) + back-pocket phone (right hip) on player
       const walletHit = new THREE.Mesh(
         new THREE.BoxGeometry(0.36, 0.34, 0.24),
         new THREE.MeshBasicMaterial({ visible: false })
@@ -3582,6 +3644,7 @@
       grp.add(pocketPhoneGrp);
       return { grp, torso, headPivot, hair, capGroup, glasses, lLegP, rLegP, lArmP, rArmP, phoneHolder, jMat, hMat, eMat, markMesh, pocketWalletGrp, walletHit, pocketPhoneGrp, pocketPhoneHit };
     }
+
     const playerRig = createCharacterMesh({
       skinHex: 0xfdba74,
       hairHex: state.hairColor,
@@ -3652,9 +3715,8 @@
       playerRig.capGroup.visible = state.hasLowCap;
       updateHud();
     }
-
-    /* ==========================================================================
-       5. CONTROLS, DIALOGUE, KIOSK, PENUMBRA OS / SATSE PHONE, SLOTS & MAIN LOOP
+/* ==========================================================================
+5. CONTROLS, DIALOGUE, KIOSK, PENUMBRA OS / SATSE PHONE, SLOTS & MAIN LOOP
        ========================================================================== */
     const input = { forward: false, backward: false, turnLeft: false, turnRight: false };
     let camYawOffset = 0;
@@ -3825,6 +3887,7 @@
       renderVenueReceptionDialogue();
       document.getElementById('rpgDialogueBackdrop').classList.add('open');
     }
+
     function renderVenueReceptionDialogue() {
       const box = document.getElementById('rpgDialogueBox');
       const isCurr = state.venueFlow === 'currentSystemDesk';
@@ -4191,8 +4254,8 @@
       } else if (state.rpgDialogueMode === 'regPhone') {
         optionsHtml = `
           <div class="rpg-options-list">
-            <button class="rpg-option-btn" onclick="answerRpgRegPhone('07700 900814')">
-              <span class="rpg-diamond">◆</span> <span>07700 900814</span>
+            <button class="rpg-option-btn" onclick="answerRpgRegPhone('07700 900***')">
+              <span class="rpg-diamond">◆</span> <span>07700 900***</span>
             </button>
             <button class="rpg-option-btn" onclick="state.rpgDialogueMode='main'; state.rpgReplyText='&quot;No problem—anything else I can help you with?&quot;'; renderRpgReceptionDialogue();">
               <span class="rpg-diamond">◆</span> <span>← Cancel</span>
@@ -4202,8 +4265,8 @@
       } else if (state.rpgDialogueMode === 'regAddress') {
         optionsHtml = `
           <div class="rpg-options-list">
-            <button class="rpg-option-btn" onclick="answerRpgRegAddress('14 High Street, Gateshead, NE8 1EP')">
-              <span class="rpg-diamond">◆</span> <span>14 High Street, Gateshead, NE8 1EP</span>
+            <button class="rpg-option-btn" onclick="answerRpgRegAddress('** High Street, Gateshead, NE8 1EP')">
+              <span class="rpg-diamond">◆</span> <span>** High Street, Gateshead, NE8 1EP</span>
             </button>
             <button class="rpg-option-btn" onclick="state.rpgDialogueMode='main'; state.rpgReplyText='&quot;No problem—anything else I can help you with?&quot;'; renderRpgReceptionDialogue();">
               <span class="rpg-diamond">◆</span> <span>← Cancel</span>
@@ -5146,12 +5209,12 @@
       playerRig.rArmP.rotation.x = 1.65;
     }
 
-    function openPenumbraPhoneToSatse() {
-      sfxClick();
-      const activePhone = getActivePhone();
-      activePhone.satseTab = 'dash';
-      activePhone.screen = 'satse';
-      openModal('phone');
+    function activatePersistentQrPhone() {
+      sfxSuccess();
+      state.qrCodeActive = true;
+      closeModal();
+      drawHandsetPhoneScreen();
+      showToast('📱 QR code active on your raised phone — walk up to a machine scanner & weighted mat!');
     }
 
     function openModal(type, slotNumber = 2) {
@@ -5250,10 +5313,8 @@
         return;
       }
 
-      const nameInp = document.getElementById('penAuthName');
-      const emailInp = document.getElementById('penAuthEmail');
-      const nameVal = (nameInp && nameInp.value.trim()) || getMemberDisplayName();
-      const emailVal = (emailInp && emailInp.value.trim()) || 'k.vance@penumbra-recon.qnt';
+      const nameVal = getMemberDisplayName();
+      const emailVal = 'k.vance@penumbra-recon.qnt';
 
       if (!state.webAccount) {
         state.webAccount = {
@@ -5265,9 +5326,6 @@
           username: nameVal.toLowerCase().replace(/\s+/g, ''),
           hasPhoto: true
         };
-      } else {
-        state.webAccount.name = nameVal;
-        state.webAccount.email = emailVal;
       }
 
       const pin = state.issuedPin || Math.floor(1000 + Math.random() * 9000).toString();
@@ -5353,37 +5411,6 @@
       renderPhoneModal(document.getElementById('modalBody'));
     }
 
-    function runPenumbraOpticalScan() {
-      const activePhone = getActivePhone();
-      sfxShutter();
-      activePhone.screen = 'scanning';
-      renderPhoneModal(document.getElementById('modalBody'));
-
-      setTimeout(() => {
-        if (isIdentityExcluded()) {
-          sfxBlocked();
-          activePhone.lockedFromSelfExclusion = true;
-          activePhone.screen = 'lockdown';
-          logAudit('PENUMBRA SCAN MATCH', 'Guest optical scan matched active SATSE Self-Exclusion record—terminal locked.', 'red');
-          renderPhoneModal(document.getElementById('modalBody'));
-          return;
-        }
-        const pin = Math.floor(1000 + Math.random() * 9000).toString();
-        state.checkedIn = true;
-        state.checkedInAsMember = false;
-        state.webLoggedIn = false;
-        state.checkInSource = 'Penumbra OS Guest Optical Scan';
-        issueFreshPinSession(pin);
-        state.doorsOpen = true;
-        sfxSuccess();
-        updateHud();
-        logAudit('GUEST OPTICAL SCAN CLEAR', `Guest optical scan clear—issued single-use Guest PIN ${pin} (30m timer starts on unlock).`, 'green');
-        logPocket('Guest Optical Scan', `PIN ${pin}`, 'green');
-        activePhone.screen = 'guestPinResult';
-        renderPhoneModal(document.getElementById('modalBody'));
-      }, 950);
-    }
-
     function checkInViaPenumbraWifi() {
       const activePhone = getActivePhone();
       if (!isInStoreWifiRange()) {
@@ -5400,7 +5427,7 @@
       }
       if (state.accountOnHold) {
         sfxBlocked();
-        showToast('⚠️ Member account is ON HOLD—use Guest Optical Scan to check in as a Guest.');
+        showToast('⚠️ Member account is ON HOLD.');
         return;
       }
       const pin = (!state.pinExpiredFromSystem && state.issuedPin)
@@ -5477,6 +5504,7 @@
       state.monthlyLimit28d = lim;
       state.limitLocked28d = true;
       sfxSuccess();
+      logPocket(`Set 28d Limit (£${lim})`, `LOCKED £${lim}`, 'amber');
       updateHud();
       logAudit('28d LIMIT LOCKED', `Monthly spend limit locked at £${lim} for 28 days.`, 'amber');
       showToast(`🔒 Monthly limit locked at £${lim} for 28 days.`);
@@ -5724,65 +5752,64 @@
             </p>
           </div>
           <button class="pen-os-btn" onclick="setPenumbraScreen('auth')">
-            ${state.isRegisteredMember ? 'MEMBER SYNC (PRE-FILLED)' : 'MEMBER SYNC'}
+            ${state.isRegisteredMember ? 'MEMBER SYNC' : 'MEMBER SYNC'}
           </button>
           <button class="pen-os-btn" onclick="setPenumbraScreen('chat')">LIVE COMMS</button>
-          <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">SATSE SELF-EXCLUSION PORTAL</button>
           <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('ieBrowser')">◀ BACK TO IE FAVOURITES</button>
         `;
       } else if (scr === 'auth') {
         const alreadyReg = Boolean(state.isRegisteredMember && state.webAccount);
+        const syncFieldStyle = 'background:#111;border-color:#444;color:#666;cursor:not-allowed;';
         screenHtml = `
           <h3 style="text-align:center; margin-bottom:4px;">MEMBER SYNC</h3>
           <p style="text-align:center; font-size:0.62rem; color:#888; margin-bottom:8px;">
             ${alreadyReg ? 'REGISTERED MEMBER ON FILE — LOG IN TO SYNC' : 'REGISTER FIRST TO ENABLE LOG IN & SYNC'}
           </p>
-          <label class="pen-label">OPERATIVE NAME</label>
-          <input class="pen-input" type="text" id="penAuthName" value="" placeholder="ENTER FULL NAME">
-          <label class="pen-label">EMAIL</label>
-          <input class="pen-input" type="text" id="penAuthEmail" value="" placeholder="ENTER EMAIL ADDRESS">
+          <label class="pen-label">FULL NAME</label>
+          <button class="pen-os-btn" type="button" style="${syncFieldStyle}" disabled>FULL NAME</button>
+          <label class="pen-label">EMAIL ADDRESS</label>
+          <button class="pen-os-btn" type="button" style="${syncFieldStyle}" disabled>EMAIL ADDRESS</button>
           <button class="pen-os-btn" ${alreadyReg ? '' : 'disabled'} onclick="penumbraMemberSync(true)">LOG IN &amp; SYNC</button>
           <button class="pen-os-btn cyan-btn" onclick="setPenumbraScreen('register')">REGISTER NEW ACCOUNT (FLASH ID)</button>
           <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('start')">BACK</button>
         `;
       } else if (scr === 'register') {
-     const idDone = Boolean(state.idFlashedVerified);
-     const photoDone = Boolean(state.selfieVerified);
-     const canAddPhoto = idDone && !photoDone;
-     const canComplete = idDone && photoDone;
+        const idDone = Boolean(state.idFlashedVerified);
+        const photoDone = Boolean(state.selfieVerified);
+        const canAddPhoto = idDone && !photoDone;
+        const canComplete = idDone && photoDone;
 
-     const idBtnStyle = idDone
-       ? 'background:#111;border-color:#444;color:#666;cursor:not-allowed;'
-       : '';
-     const photoBtnStyle = canAddPhoto
-       ? ''
-       : 'background:#111;border-color:#444;color:#666;cursor:not-allowed;';
-     const submitBtnStyle = canComplete
-       ? ''
-       : 'background:#111;border-color:#444;color:#666;cursor:not-allowed;';
+        const idBtnStyle = idDone
+          ? 'background:#111;border-color:#444;color:#666;cursor:not-allowed;'
+          : '';
+        const photoBtnStyle = canAddPhoto
+          ? ''
+          : 'background:#111;border-color:#444;color:#666;cursor:not-allowed;';
+        const submitBtnStyle = canComplete
+          ? ''
+          : 'background:#111;border-color:#444;color:#666;cursor:not-allowed;';
 
-     screenHtml = `
-       <h3 style="text-align:center; margin-bottom:6px; color:#00FFFF;">REGISTER MEMBERSHIP</h3>
-       <form onsubmit="submitPenumbraRegistration(event)">
-         <label class="pen-label">FULL NAME</label>
-         <input class="pen-input" id="penRegName" type="text" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.name)}" required>
-         <label class="pen-label">DATE OF BIRTH</label>
-         <input class="pen-input" id="penRegDob" type="date" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.dob)}" required>
-         <label class="pen-label">TELEPHONE</label>
+        screenHtml = `
+          <h3 style="text-align:center; margin-bottom:6px; color:#00FFFF;">REGISTER MEMBERSHIP</h3>
+          <form onsubmit="submitPenumbraRegistration(event)">
+            <label class="pen-label">FULL NAME</label>
+            <input class="pen-input" id="penRegName" type="text" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.name)}" required>
+            <label class="pen-label">DATE OF BIRTH</label>
+            <input class="pen-input" id="penRegDob" type="date" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.dob)}" required>
+            <label class="pen-label">TELEPHONE</label>
             <input class="pen-input" id="penRegPhone" type="tel" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.phone)}" required>
             <label class="pen-label">HOME ADDRESS</label>
             <input class="pen-input" id="penRegAddress" type="text" value="${escapeHtml(PREFILLED_MEMBER_DETAILS.address)}" required>
-         <button class="pen-os-btn cyan-btn" type="button" style="${idBtnStyle}" ${idDone ? 'disabled' : ''} onclick="state.idFlashedVerified=true; sfxShutter(); renderPhoneModal(document.getElementById('modalBody')); showToast('Passport photo matched live camera (not stored).');">
-           ${idDone ? 'ID FLASHED & PHOTO MATCHED' : 'FLASH ID / PASSPORT (COMPARE PHOTO)'}
-         </button>
-         <button class="pen-os-btn amber-btn" type="button" style="${photoBtnStyle}" ${canAddPhoto ? '' : 'disabled'} onclick="startSelfiePhotoCapture()">
-           ${photoDone ? 'LIVE SELFIE VERIFIED' : 'ADD PHOTO (RAISE PHONE & TURN HEAD)'}
-         </button>
-         <button class="pen-os-btn" type="submit" style="${submitBtnStyle}" ${canComplete ? '' : 'disabled'}>COMPLETE REGISTRATION</button>
-       </form>
-       <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('auth')">BACK</button>
-     `;
-      
+            <button class="pen-os-btn cyan-btn" type="button" style="${idBtnStyle}" ${idDone ? 'disabled' : ''} onclick="state.idFlashedVerified=true; sfxShutter(); renderPhoneModal(document.getElementById('modalBody')); showToast('Passport photo matched live camera (not stored).');">
+              ${idDone ? 'ID FLASHED & PHOTO MATCHED' : 'FLASH ID / PASSPORT (COMPARE PHOTO)'}
+            </button>
+            <button class="pen-os-btn amber-btn" type="button" style="${photoBtnStyle}" ${canAddPhoto ? '' : 'disabled'} onclick="startSelfiePhotoCapture()">
+              ${photoDone ? 'LIVE SELFIE VERIFIED' : 'ADD PHOTO (RAISE PHONE & TURN HEAD)'}
+            </button>
+            <button class="pen-os-btn" type="submit" style="${submitBtnStyle}" ${canComplete ? '' : 'disabled'}>COMPLETE REGISTRATION</button>
+          </form>
+          <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('auth')">BACK</button>
+        `;
       } else if (scr === 'scanning') {
         screenHtml = `
           <div style="text-align:center; padding:18px 6px;">
@@ -5830,15 +5857,17 @@
           ${state.slotUnlocked && state.checkedInAsMember ? `
             <button class="pen-os-btn cyan-btn" onclick="penumbraPushToSlot(25)">📲 PUSH £25 FROM eWALLET TO SLOT</button>
           ` : ''}
-          <button class="pen-os-btn" onclick="checkInViaPenumbraWifi()">📍 CHECK IN TO VENUE (STORE WI-FI)</button>
-          <button class="pen-os-btn" onclick="setPenumbraScreen('deposit')">TOP UP VIA BANKING APP</button>
           <button class="pen-os-btn" ${state.limitLocked28d ? 'disabled' : ''} onclick="setPenumbraScreen('limits')">
             ${state.limitLocked28d ? 'SET MONTHLY LIMIT (LOCKED 28 DAYS)' : 'SET MONTHLY LIMIT'}
           </button>
+          <button class="pen-os-btn" onclick="setPenumbraScreen('deposit')">TOP UP VIA BANKING APP</button>
           <button class="pen-os-btn" onclick="setPenumbraScreen('history')">TRANSACTION LOG</button>
+          <button class="pen-os-btn" onclick="checkInViaPenumbraWifi()">
+            ${state.checkedInAsMember && state.checkedIn ? '✅ CHECKED IN (STORE WI-FI)' : '📍 CHECK IN TO VENUE (STORE WI-FI)'}
+          </button>
           <button class="pen-os-btn" onclick="setPenumbraScreen('chat')">LIVE COMMS</button>
           <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">SATSE SELF-EXCLUSION PORTAL</button>
-          <button class="pen-os-btn cyan-btn" onclick="closeModal()">PLAY MACHINE (HIDE PHONE)</button>
+          <button class="pen-os-btn cyan-btn" onclick="activatePersistentQrPhone()">CONTINUE ▶</button>
         `;
       } else if (scr === 'limits') {
         screenHtml = `
@@ -5988,7 +6017,7 @@
         screenHtml = `
           ${navHtml}
           ${secHtml}
-          <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('start')">EXIT SATSE PORTAL</button>
+          <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('dashboard')">BACK TO DASHBOARD</button>
         `;
       } else if (scr === 'contacts') {
         screenHtml = `
@@ -6461,7 +6490,8 @@
         <button class="action-btn-full secondary center" onclick="closeModal()">OK</button>
       `;
     }
-function renderWalletModal(el) {
+
+    function renderWalletModal(el) {
       const voucherLine = state.guestCashVoucher
         ? `<div class="log-row amber"><span>Held Guest Voucher (${escapeHtml(state.guestCashVoucher.code)})</span><strong>£${state.guestCashVoucher.amount.toFixed(2)}</strong></div>`
         : `<div class="log-row"><span>Held Guest Voucher</span><strong>NONE</strong></div>`;
@@ -6495,6 +6525,7 @@ function renderWalletModal(el) {
         <button class="action-btn-full secondary center" style="margin-top:10px" onclick="closeModal()">Put Wallet Back</button>
       `;
     }
+
     function closeModal() {
       document.getElementById('modalBackdrop').classList.remove('open');
     }
@@ -6589,12 +6620,23 @@ function renderWalletModal(el) {
           drawHandsetPhoneScreen();
           advanceSelfieCapture(dt);
         } else if (!cameraLockedMode) {
-          playerRig.phoneHolder.visible = true;
-          playerRig.rArmP.rotation.x = THREE.MathUtils.lerp(playerRig.rArmP.rotation.x, 0.55, dt * 10);
-          playerRig.rArmP.rotation.z = THREE.MathUtils.lerp(playerRig.rArmP.rotation.z, 0, dt * 10);
-          playerRig.phoneHolder.rotation.x = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.x, -0.5, dt * 10);
-          playerRig.phoneHolder.rotation.y = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.y, 0, dt * 10);
-          playerRig.phoneHolder.scale.setScalar(THREE.MathUtils.lerp(playerRig.phoneHolder.scale.x, 1.0, dt * 10));
+          if (state.qrCodeActive) {
+            playerRig.phoneHolder.visible = true;
+            playerRig.rArmP.rotation.x = THREE.MathUtils.lerp(playerRig.rArmP.rotation.x, 1.55, dt * 10);
+            playerRig.rArmP.rotation.z = THREE.MathUtils.lerp(playerRig.rArmP.rotation.z, 0.14, dt * 10);
+            playerRig.phoneHolder.position.set(0, -0.64, -0.14);
+            playerRig.phoneHolder.rotation.x = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.x, -1.35, dt * 10);
+            playerRig.phoneHolder.rotation.y = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.y, 0.2, dt * 10);
+            playerRig.phoneHolder.scale.setScalar(THREE.MathUtils.lerp(playerRig.phoneHolder.scale.x, 1.45, dt * 10));
+          } else {
+            playerRig.phoneHolder.visible = true;
+            playerRig.rArmP.rotation.x = THREE.MathUtils.lerp(playerRig.rArmP.rotation.x, 0.55, dt * 10);
+            playerRig.rArmP.rotation.z = THREE.MathUtils.lerp(playerRig.rArmP.rotation.z, 0, dt * 10);
+            playerRig.phoneHolder.position.set(0, -0.68, -0.1);
+            playerRig.phoneHolder.rotation.x = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.x, -0.5, dt * 10);
+            playerRig.phoneHolder.rotation.y = THREE.MathUtils.lerp(playerRig.phoneHolder.rotation.y, 0, dt * 10);
+            playerRig.phoneHolder.scale.setScalar(THREE.MathUtils.lerp(playerRig.phoneHolder.scale.x, 1.0, dt * 10));
+          }
           playerRig.headPivot.rotation.y = THREE.MathUtils.lerp(playerRig.headPivot.rotation.y, 0, dt * 10);
 
           const turnSpeed = 2.35;
