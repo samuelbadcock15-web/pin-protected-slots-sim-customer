@@ -7,7 +7,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     /* ==========================================================================
-1. DESIGN TOKENS & FULLSCREEN VIEWPORT RESET
+       1. DESIGN TOKENS & FULLSCREEN VIEWPORT RESET
        ========================================================================== */
     :root {
       --bg-glass: rgba(9, 14, 26, 0.88);
@@ -66,7 +66,7 @@
     }
 
     /* ==========================================================================
-2. MINIMAL START OVERLAY (CUSTOMER ENTRY)
+       2. MINIMAL START OVERLAY (CUSTOMER ENTRY)
        ========================================================================== */
     .start-overlay {
       position: fixed;
@@ -117,7 +117,7 @@
     }
 
     /* ==========================================================================
-3. TOP HUD BAR
+       3. TOP HUD BAR
        ========================================================================== */
     .hud-top {
       position: fixed;
@@ -231,7 +231,7 @@
     }
 
     /* ==========================================================================
-4. OBJECTIVE PROMPT STACK
+       4. OBJECTIVE PROMPT STACK
        ========================================================================== */
     .context-stack {
       position: fixed;
@@ -282,7 +282,7 @@
     }
 
     /* ==========================================================================
-5. HIGH-STREET MINIMAP RADAR
+       5. HIGH-STREET MINIMAP RADAR
        ========================================================================== */
     .minimap-box {
       position: fixed;
@@ -314,7 +314,7 @@
     }
 
     /* ==========================================================================
-6. SKYRIM / FALLOUT RPG DIALOGUE BOX & SELFIE LIVENESS HUD
+       6. SKYRIM / FALLOUT RPG DIALOGUE BOX & SELFIE LIVENESS HUD
        ========================================================================== */
     .rpg-dialogue-backdrop {
       position: fixed;
@@ -449,7 +449,7 @@
     }
 
     /* ==========================================================================
-7. MOBILE & PC CONTROLS (LEFT CROSSHAIR D-PAD + RIGHT LOOK PAD)
+       7. MOBILE & PC CONTROLS (LEFT CROSSHAIR D-PAD + RIGHT LOOK PAD)
        ========================================================================== */
     .controls-layer {
       position: fixed;
@@ -610,7 +610,7 @@
     }
 
     /* ==========================================================================
-8. INTERACTIVE MODALS, NORMAL PHONE HOME + IE FAVOURITES & PENUMBRA OS
+       8. INTERACTIVE MODALS, NORMAL PHONE HOME + IE FAVOURITES & PENUMBRA OS
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -1079,21 +1079,6 @@
       background: #20C20E;
     }
 
-    .ledger-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .ledger-card {
-      background: #162033;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 11px;
-      font-size: 0.75rem;
-    }
-
     .toast-box {
       position: fixed;
       top: 132px;
@@ -1133,14 +1118,13 @@
       <div class="brand-icon">PIN</div>
       <div class="brand-text">
         <h2 id="hudModeTitle">Customer Mode (Penumbra OS)</h2>
-        <span id="hudPlayerSummary">Cash: £150 | eWallet: £0 | Guest</span>
+        <span id="hudPlayerSummary">Cash: £100 | eWallet: £0 | Guest</span>
       </div>
     </div>
 
     <div class="hud-card">
       <button class="hud-pill-btn danger" id="hudPortalBtn" onclick="openPenumbraPhoneToSatse()">🌐 Exclusion Portal</button>
       <button class="hud-pill-btn cyan" id="hudPrimaryToolBtn" onclick="openPenumbraPhoneModal()">📱 Mobile Phone</button>
-      <button class="hud-pill-btn emerald" onclick="openModal('ledger')">📊 Honest Ledger</button>
     </div>
 
     <div class="hud-card">
@@ -1219,7 +1203,7 @@
 
   <script>
     /* ==========================================================================
-1. WEB AUDIO API SYNTHESIZER
+       1. WEB AUDIO API SYNTHESIZER
        ========================================================================== */
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function unlockAudio() {
@@ -1257,7 +1241,7 @@
     }
 
     /* ==========================================================================
-2. CUSTOMER SIMULATION STATE (NO STAFF MODE, NO KIOSK REGISTRATION)
+       2. CUSTOMER SIMULATION STATE (NO STAFF MODE, NO KIOSK REGISTRATION)
        ========================================================================== */
     const COFFEE_MENU = [
       { id: 'espresso', name: 'Double Espresso', icon: '☕', color: 0x3b1d0e },
@@ -1308,7 +1292,7 @@
     };
 
     const state = {
-      cashWallet: 150,
+      cashWallet: 100,
       bankBalance: 450,
       pendingBankAmount: 20,
       selectedBankName: 'Barclays UK Open Banking',
@@ -1465,11 +1449,6 @@
         { time: nowTime(), label: 'Initialized High-Street Simulation', amount: 'READY', level: 'info' }
       ],
 
-      pinVenueLegitRevenue: 420,
-      pinVenueExcludedRevenue: 0,
-      currentSystemExcludedRevenue: 1890,
-      luckyStarExcludedRevenue: 1140,
-
       auditLogs: [
         {
           time: nowTime(),
@@ -1621,8 +1600,8 @@
       drawHandsetPhoneScreen();
       syncCoffeeMachineVisuals();
     }
-/* ==========================================================================
-3. THREE.JS 3D HIGH STREET, KIOSK (MEMBER & GUEST CHECK-IN ONLY), PC & SLOTS
+    /* ==========================================================================
+       3. THREE.JS 3D HIGH STREET, KIOSK (MEMBER & GUEST CHECK-IN ONLY), PC & SLOTS
        ========================================================================== */
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -3421,7 +3400,7 @@
     });
 
     /* ==========================================================================
-4. ARTICULATED CHARACTERS (PLAYER, RECEPTIONIST & DAVE)
+       4. ARTICULATED CHARACTERS (PLAYER, RECEPTIONIST & DAVE)
        ========================================================================== */
     function createCharacterMesh(profileOrJacket, hairHex = 0x0f172a, hasSelfiePhone = false) {
       const p = normalizePortraitSpec(profileOrJacket, hairHex);
@@ -3608,7 +3587,7 @@
     }
 
     /* ==========================================================================
-5. CONTROLS, DIALOGUE, KIOSK, PENUMBRA OS / SATSE PHONE, SLOTS & MAIN LOOP
+       5. CONTROLS, DIALOGUE, KIOSK, PENUMBRA OS / SATSE PHONE, SLOTS & MAIN LOOP
        ========================================================================== */
     const input = { forward: false, backward: false, turnLeft: false, turnRight: false };
     let camYawOffset = 0;
@@ -3779,7 +3758,6 @@
       renderVenueReceptionDialogue();
       document.getElementById('rpgDialogueBackdrop').classList.add('open');
     }
-
     function renderVenueReceptionDialogue() {
       const box = document.getElementById('rpgDialogueBox');
       const isCurr = state.venueFlow === 'currentSystemDesk';
@@ -5153,9 +5131,6 @@
       } else if (type === 'coffeeMachine') {
         titleEl.innerHTML = '☕ Coffee Machine';
         renderCoffeeMachineModal(bodyEl);
-      } else if (type === 'ledger') {
-        titleEl.innerHTML = '📊 Honest Venue Ledger & Open-Safety Patent';
-        renderHonestLedgerModal(bodyEl);
       } else if (type === 'audit') {
         titleEl.innerHTML = '📋 Tamper-Proof Venue & Regulator Paper Trail';
         renderAuditModal(bodyEl);
@@ -5479,7 +5454,6 @@
       state.mobileAccountBalance -= amount;
       state.slotCredits += amount;
       state.netSessionSpend -= amount;
-      state.pinVenueLegitRevenue += amount;
       sfxSuccess();
       updateHud();
       logPocket(`Push Money from E-Wallet (-£${amount})`, `-£${amount}.00`, 'amber');
@@ -6078,7 +6052,6 @@
       state.currentSystemCredits += 10;
       state.netSessionSpend -= 10;
       if (state.currentSystemExcluded) {
-        state.currentSystemExcludedRevenue += 10;
         logAudit('⚠️ CURRENT SYSTEM HUMAN-CAM MISS', `Locally self-excluded player inserted £10 on Current System #0${slotNum} (human-cam book/iPad staff missed recognition).`, 'red');
       }
       sfxClick();
@@ -6111,7 +6084,6 @@
       state.luckyStarCredits += 10;
       state.netSessionSpend -= 10;
       if (state.luckyStarExcluded) {
-        state.luckyStarExcludedRevenue += 10;
         logAudit('⚠️ LUCKY STAR MANUAL LIST OVERLOAD', `Locally self-excluded Lucky Star member inserted £10 on #0${slotNum} (unlocked machine; staff overwhelmed by book, iPad & member list).`, 'amber');
       }
       sfxClick();
@@ -6394,7 +6366,6 @@
       state.cashWallet -= 10;
       state.slotCredits += 10;
       state.netSessionSpend -= 10;
-      state.pinVenueLegitRevenue += 10;
       sfxClick();
       updateHud();
       logPocket(`Slot #0${s} Insert Cash`, '-£10.00', 'red');
@@ -6428,31 +6399,6 @@
           </div>
         </div>
         <button class="action-btn-full secondary center" onclick="closeModal()">OK</button>
-      `;
-    }
-
-    function renderHonestLedgerModal(el) {
-      el.innerHTML = `
-        <div class="info-box">
-          <strong>Comparing All 3 High-Street Models Side-by-Side:</strong>
-        </div>
-        <div class="ledger-grid">
-          <div class="ledger-card" style="border-color:rgba(16,185,129,0.6)">
-            <strong style="color:#6ee7b7">1. PIN-PROTECTED SLOTS™ (What They Should Do)</strong><br/><br/>
-- Legit Recreational Revenue: <strong>£${state.pinVenueLegitRevenue}</strong><br/>
-- Excluded Revenue Taken: <strong style="color:#6ee7b7">£${state.pinVenueExcludedRevenue}</strong><br/>
-- 30m Timer Starts on Machine Unlock • Single-Use PIN • Re-Entry After 30m Then Expires • No Kiosk Registration
-          </div>
-          <div class="ledger-card" style="border-color:rgba(239,68,68,0.6)">
-            <strong style="color:#fca5a5">2. CURRENT SYSTEM &amp; 3. LUCKY STAR</strong><br/><br/>
-- Current System Excluded Spend: <strong style="color:#fca5a5">£${state.currentSystemExcludedRevenue}</strong> (Human-cam book/iPad; local excl. only)<br/>
-- Lucky Star Spend: <strong style="color:#fde68a">£${state.luckyStarExcludedRevenue}</strong> (Flash-ID member no., no lock, book/iPad/member list)<br/>
-- Exclusions stay local to each shop unless excluded there too
-          </div>
-        </div>
-        <div class="info-box" style="border-color:rgba(6,182,212,0.55)">
-          <strong>Open-Safety Standard:</strong> Open for licensing or free public-benefit adoption across every high-street bookmaker, adult gaming centre, casino, and bingo hall.
-        </div>
       `;
     }
 
