@@ -1301,6 +1301,8 @@
       jacketName: 'Blue Jacket',
       hasSunglasses: false,
       hasLowCap: false,
+      hasRealisedHatGlassesPenalty: false,
+      hatGlassesLockoutTimer: 0,
       barberGreeted: false,
 
       activePhoneId: 'personal',
@@ -1424,6 +1426,19 @@
         Math.abs(player.position.x - s.seatX) < 1.25 &&
         Math.abs(player.position.z - s.seatZ) < 1.25
       ) || null;
+    }
+
+    function checkScannerHeadwearBlock(sourceLabel = 'Scanner') {
+      if (!state.hasLowCap && !state.hasSunglasses) return false;
+      state.hasRealisedHatGlassesPenalty = true;
+      state.hatGlassesLockoutTimer = 4.0;
+      sfxBlocked();
+      const worn = [
+        state.hasLowCap ? 'hat/cap' : '',
+        state.hasSunglasses ? 'sunglasses' : ''
+      ].filter(Boolean).join(' and ');
+      showToast(`🚫 ${sourceLabel}: Remove your ${worn} first! Head back to the barber to take it off (brief penalty hold).`);
+      return true;
     }
 
     function issueFreshPinSession(pinValue) {
@@ -1940,7 +1955,7 @@
 
         if (state.deskPcStage === 'checking') {
           sub = 'CHECKING DATABASE...';
-          foot = 'SCANNING SELF-EXCLUSION PORTAL...';
+          foot = 'SCANNING S.A.S.E EXCLUSION PORTAL...';
         } else if (state.deskPcStage === 'resultPin' || state.deskPcStage === 'memberSaved') {
           sub = isMemberReg ? `NO MATCH — ${getMemberDisplayName().toUpperCase()} REGISTERED` : 'NO MATCH — GUEST VERIFIED';
           foot = 'TAKE THIS PIN TO A BACK-WALL SLOT MACHINE';
@@ -2266,7 +2281,7 @@
         const refunded = state.mobileAccountBalance;
         state.mobileAccountBalance = 0;
         state.cashWallet += refunded;
-        logPocket('SATSE Exclusion Balance Refund', `+£${refunded}.00`, 'green');
+        logPocket('S.A.S.E Exclusion Balance Refund', `+£${refunded}.00`, 'green');
       }
 
       state.isSelfExcluded = true;
@@ -2323,7 +2338,7 @@
           foot = 'STEP 2/2: TURN HEAD RIGHT';
         } else if (state.kioskStage === 'checking') {
           sub = 'CHECKING DATABASE...';
-          foot = 'SCANNING SELF-EXCLUSION PORTAL...';
+          foot = 'SCANNING S.A.S.E EXCLUSION PORTAL...';
         } else if (state.kioskStage === 'resultPin') {
           sub = state.kioskTierChoice === 'member'
             ? `NO MATCH — ${getMemberDisplayName().toUpperCase()} VERIFIED`
@@ -2376,6 +2391,7 @@
         '#38bdf8',
         '#06b6d4',
         () => {
+          if (checkScannerHeadwearBlock('Kiosk Camera')) return;
           if (isIdentityExcluded()) {
             sfxBlocked();
             state.kioskStage = 'denied';
@@ -2400,7 +2416,10 @@
         '#064e3b',
         '#6ee7b7',
         '#10b981',
-        () => beginKioskFaceScan('guest'),
+        () => {
+          if (checkScannerHeadwearBlock('Kiosk Camera')) return;
+          beginKioskFaceScan('guest');
+        },
         24
       );
 
@@ -2412,6 +2431,7 @@
     }
 
     function beginKioskFaceScan(tier) {
+      if (checkScannerHeadwearBlock('Kiosk Camera')) return;
       state.kioskTierChoice = tier;
       state.kioskHeadAngle = 0;
       state.kioskResultTimer = 0;
@@ -2486,7 +2506,7 @@
         state.kioskResultTimer = 5.0;
         sfxBlocked();
         triggerKioskCameraFlash();
-        logAudit('KIOSK CAMERA MATCH', 'Live face scan matched SATSE Exclusion record—entry denied.', 'red');
+        logAudit('KIOSK CAMERA MATCH', 'Live face scan matched S.A.S.E Exclusion record—entry denied.', 'red');
         logPocket('Kiosk Camera Match', 'EXCLUDED', 'red');
         showToast('🚫 Flagged: You have matched a self-excluded account & ID!');
         drawKioskCheckInScreen();
@@ -2856,16 +2876,17 @@
 
     function sitAtSlotCabinet(cab) {
       const coord = SLOT_COORDS.find(s => s.id === cab.slotNumber) || SLOT_COORDS[1];
-      player.position.set(coord.seatX, 0.28, coord.seatZ + 0.35);
+      player.position.set(coord.seatX, 0, coord.seatZ);
       player.rotation.y = cab.rotationY;
       state.seatedAtSlot = cab.slotNumber;
-      if (state.matPausedSlot === cab.slotNumber) {
-        state.matPausedSlot = null;
+      state.matPausedSlot = null;
+      if (state.issuedPin && !state.pinExpiredFromSystem) {
+        state.pinBoundSlot = cab.slotNumber;
         state.slotUnlocked = true;
       }
       sfxClick();
       updateHud();
-      showToast(`🪑 Seated at Slot #0${cab.slotNumber} on the weighted mat!`);
+      showToast(`🪑 Sat down at Slot #0${cab.slotNumber} on the weighted mat.`);
     }
 
     function refreshAll3DSlotCabinets() {
@@ -3254,7 +3275,8 @@
         accentHex: s.id === 2 ? '#f59e0b' : '#10b981',
         headerTitle: `PIN-PROTECTED #0${s.id}`,
         venueType: 'pinVenue',
-        slotNumber: s.id
+        slotNumber: s.id,
+        includeHardware: true
       });
     });
 
@@ -3548,7 +3570,8 @@
         accentHex: '#f59e0b',
         headerTitle: `LUCKY STAR #0${idx + 1}`,
         venueType: 'luckyStar',
-        slotNumber: idx + 1
+        slotNumber: idx + 1,
+        includeHardware: true
       });
     });
 
@@ -3827,7 +3850,7 @@
       updateHud();
     }
 /* ==========================================================================
-5. CONTROLS, DIALOGUE, KIOSK, PENUMBRA OS / SATSE PHONE, SLOTS & MAIN LOOP
+5. CONTROLS, DIALOGUE, KIOSK, PENUMBRA OS / S.A.S.E PHONE, SLOTS & MAIN LOOP
        ========================================================================== */
     const input = { forward: false, backward: false, turnLeft: false, turnRight: false };
     let camYawOffset = 0;
@@ -4321,7 +4344,7 @@
         optionsHtml = `
           <div class="terms-scroll-box">
             <strong>STATUTORY &amp; VENUE SELF-EXCLUSION UNDERTAKING (T&amp;Cs):</strong><br/>
-1. By signing below, I request immediate self-exclusion for <strong>${escapeHtml(state.pendingExclusionDuration)}</strong> across PIN-Protected Slots™ and linked SATSE terminals.<br/>
+1. By signing below, I request immediate self-exclusion for <strong>${escapeHtml(state.pendingExclusionDuration)}</strong> across PIN-Protected Slots™ and linked S.A.S.E terminals.<br/>
 2. I acknowledge that my exclusion status and linked identity marker are shared with authorised safety/exclusion registries and cannot be reversed early.<br/>
 3. Any subsequent attempt to re-register—including using a replacement or newly purchased handset—will be flagged as a self-excluded match.<br/>
 4. Any remaining member eWallet balance is handled strictly within account rules and is never converted into cash vouchers.
@@ -4482,7 +4505,7 @@
       state.pendingExclusionSignature = signerName;
       activateExclusionEverywhere(`Front Desk (Signed: ${signerName})`, state.pendingExclusionDuration);
       state.rpgDialogueMode = 'reply';
-      state.rpgReplyText = `"Signed by <strong>${escapeHtml(signerName)}</strong> for <strong>${escapeHtml(state.pendingExclusionDuration)}</strong>. Your self-exclusion is now active across Reception and SATSE."`;
+      state.rpgReplyText = `"Signed by <strong>${escapeHtml(signerName)}</strong> for <strong>${escapeHtml(state.pendingExclusionDuration)}</strong>. Your self-exclusion is now active across Reception and S.A.S.E."`;
       renderRpgReceptionDialogue();
     }
 
@@ -4570,6 +4593,7 @@
     }
 
     function selectRpgRegisterMembership() {
+      if (checkScannerHeadwearBlock('Reception')) return;
       sfxClick();
       state.pendingRegData = { name: '', dob: '', phone: '', address: '' };
       state.rpgDialogueMode = 'regName';
@@ -4622,6 +4646,7 @@
     }
 
     function selectRpgGuestCheckIn() {
+      if (checkScannerHeadwearBlock('Reception')) return;
       sfxClick();
       if (isIdentityExcluded()) {
         sfxBlocked();
@@ -4762,6 +4787,7 @@
     }
 
     function selectRpgMemberCheckIn() {
+      if (checkScannerHeadwearBlock('Reception')) return;
       sfxClick();
       if (isIdentityExcluded()) {
         sfxBlocked();
@@ -4807,6 +4833,7 @@
     }
 
     function startSelfiePhotoCapture() {
+      if (checkScannerHeadwearBlock('Mobile Selfie')) return;
       sfxClick();
       closeModal();
       state.selfieStage = 'lookLeft';
@@ -5367,17 +5394,21 @@
         return;
       }
 
-      if (state.matPausedSlot && matSlot && matSlot.id === state.matPausedSlot) {
-        const resumedSlot = state.matPausedSlot;
-        state.matPausedSlot = null;
-        state.slotUnlocked = true;
-        sfxSuccess();
-        showToast(`✅ Back on weighted mat — Slot #0${resumedSlot} resumed!`);
-        updateHud();
+      if (state.matPausedSlot && (matSlot || state.seatedAtSlot)) {
+        const activeId = state.seatedAtSlot || matSlot.id;
+        if (activeId === state.matPausedSlot) {
+          const resumedSlot = state.matPausedSlot;
+          state.matPausedSlot = null;
+          state.slotUnlocked = true;
+          sfxSuccess();
+          showToast(`✅ Back on weighted mat — Slot #0${resumedSlot} resumed!`);
+          updateHud();
+        }
       }
     }
 
     function startMachineQrScan(slotNum = 2) {
+      if (checkScannerHeadwearBlock('QR Scanner')) return;
       sfxClick();
       state.qrCodeActive = true;
       state.qrTargetSlot = slotNum;
@@ -5430,7 +5461,7 @@
       const activePhone = getActivePhone();
       if (targetScreen) {
         activePhone.screen = targetScreen;
-      } else if (activePhone.lockedFromSelfExclusion) {
+      } else if (activePhone.lockedFromSelfExclusion || isIdentityExcluded()) {
         activePhone.screen = 'lockdown';
       }
       openModal('phone');
@@ -5438,6 +5469,10 @@
     }
 
     function activatePersistentQrPhone() {
+      if (isIdentityExcluded()) {
+        setPenumbraScreen('lockdown');
+        return;
+      }
       sfxSuccess();
       state.qrCodeActive = true;
       closeModal();
@@ -5452,7 +5487,7 @@
       backdrop.classList.add('open');
 
       if (type === 'portal') {
-        titleEl.innerHTML = '📱 PENUMBRA OS // SATSE SELF-EXCLUSION PORTAL';
+        titleEl.innerHTML = '📱 PENUMBRA OS // S.A.S.E SELF-EXCLUSION PORTAL';
         getActivePhone().screen = 'satse';
         renderPhoneModal(bodyEl);
       } else if (type === 'phone') {
@@ -5496,7 +5531,11 @@
 
     function setPenumbraScreen(scr) {
       sfxClick();
-      getActivePhone().screen = scr;
+      if (isIdentityExcluded() && !['lockdown', 'satse', 'phoneHome', 'ieBrowser'].includes(scr)) {
+        getActivePhone().screen = 'lockdown';
+      } else {
+        getActivePhone().screen = scr;
+      }
       renderPhoneModal(document.getElementById('modalBody'));
     }
 
@@ -5517,7 +5556,7 @@
       state.checkedInAsMember = true;
       state.webLoggedIn = true;
       state.accountTier = `Registered Member (${getMemberDisplayName()})`;
-      getActivePhone().screen = 'dashboard';
+      getActivePhone().screen = isIdentityExcluded() ? 'lockdown' : 'dashboard';
       updateHud();
       logAudit('CONTINUED AS MEMBER (PENUMBRA OS)', `Opened Penumbra OS as Member (${getMemberDisplayName()}) from slot machine.`, 'green');
       renderPhoneModal(document.getElementById('modalBody'));
@@ -5808,7 +5847,7 @@
     function submitSatseExclusion() {
       const durEl = document.getElementById('satseDurationSel');
       const dur = durEl ? durEl.value : '1 Year';
-      activateExclusionEverywhere(`SATSE Portal (${getActivePhone().label})`, dur);
+      activateExclusionEverywhere(`S.A.S.E Portal (${getActivePhone().label})`, dur);
       getActivePhone().screen = 'satse';
       renderPhoneModal(document.getElementById('modalBody'));
     }
@@ -5844,7 +5883,7 @@
       sfxSms();
       renderPhoneModal(document.getElementById('modalBody'));
       setTimeout(() => {
-        state.satseSupportMsgs.push({ who: 'Support', text: '24/7 Safe-Play Advisor here. Your SATSE exclusion lock is active across all venues.' });
+        state.satseSupportMsgs.push({ who: 'Support', text: '24/7 Safe-Play Advisor here. Your S.A.S.E exclusion lock is active across all venues.' });
         if (document.getElementById('modalBackdrop').classList.contains('open') && getActivePhone().screen === 'satse') {
           renderPhoneModal(document.getElementById('modalBody'));
         }
@@ -5876,13 +5915,16 @@
       state.phones.extra.screen = 'phoneHome';
       sfxSuccess();
       updateHud();
-      logAudit('SATSE DEMO RESET', 'Self-exclusion & per-phone locks reset for demo testing.', 'green');
-      showToast('🔓 SATSE Demo Reset — Eligible to check in and play.');
+      logAudit('S.A.S.E DEMO RESET', 'Self-exclusion & per-phone locks reset for demo testing.', 'green');
+      showToast('🔓 S.A.S.E Demo Reset — Eligible to check in and play.');
       renderPhoneModal(document.getElementById('modalBody'));
     }
 
     function renderPhoneModal(el) {
       const activePhone = getActivePhone();
+      if (isIdentityExcluded() && !['lockdown', 'satse', 'phoneHome', 'ieBrowser'].includes(activePhone.screen)) {
+        activePhone.screen = 'lockdown';
+      }
       const scr = activePhone.screen;
       const inWifi = isInStoreWifiRange();
       const wifiStatusHtml = inWifi
@@ -5936,10 +5978,10 @@
             <div style="font-size:0.78rem; font-weight:900; color:#38bdf8; margin-bottom:6px;">🌐 INTERNET EXPLORER</div>
             <div class="ie-address-bar">https://favourites.local/ie</div>
             <div style="font-size:0.68rem; font-weight:800; color:#94a3b8; margin-bottom:6px;">★ SAVED FAVOURITES</div>
-            <div class="ie-fav-card" onclick="setPenumbraScreen(getActivePhone().lockedFromSelfExclusion ? 'lockdown' : 'start')">
+            <div class="ie-fav-card" onclick="setPenumbraScreen(getActivePhone().lockedFromSelfExclusion || isIdentityExcluded() ? 'lockdown' : 'start')">
               <div>
                 <div style="font-size:0.8rem; font-weight:900; color:#20C20E;">PENUMBRA OS v70.1</div>
-                <div style="font-size:0.65rem; color:#00FFFF;">ioii.io // Bank eWallet, Live Comms &amp; SATSE</div>
+                <div style="font-size:0.65rem; color:#00FFFF;">ioii.io // Bank eWallet, Live Comms &amp; S.A.S.E</div>
               </div>
               <span style="font-size:0.78rem; font-weight:900; color:#20C20E;">OPEN ▶</span>
             </div>
@@ -5954,8 +5996,7 @@
               SELF-EXCLUSION LOCKED ON THIS HANDSET (${escapeHtml(state.satseDuration)}).<br/>
               ANY RE-REGISTRATION ATTEMPT FLAGS THE MATCHED ACCOUNT.
             </p>
-            <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">OPEN SATSE PORTAL</button>
-            <button class="pen-os-btn cyan-btn" onclick="setPenumbraScreen('register')">TRY REGISTER AGAIN</button>
+            <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">S.A.S.E SELF-EXCLUSION PORTAL</button>
             <button class="pen-os-btn red-btn" onclick="resetSatseDemo()">RESET DEMO</button>
           </div>
         `;
@@ -6039,7 +6080,7 @@
         screenHtml = `
           <div style="text-align:center; padding:18px 6px;">
             <h3 style="color:#00FFFF; margin-bottom:8px;">SCANNING REGISTRY...</h3>
-            <p style="font-size:0.68rem;">CHECKING SATSE EXCLUSION DATABASE...</p>
+            <p style="font-size:0.68rem;">CHECKING S.A.S.E EXCLUSION DATABASE...</p>
           </div>
         `;
       } else if (scr === 'deposit') {
@@ -6070,31 +6111,41 @@
           <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('deposit')">CANCEL TRANSFER</button>
         `;
       } else if (scr === 'dashboard') {
-        const rem28d = Math.max(0, state.monthlyLimit28d - state.monthlyDeposited28d);
-        const alreadyCheckedIn = Boolean(state.checkedInAsMember && state.checkedIn);
-        screenHtml = `
-          <div class="pen-profile-card">
-            <div>NAME: <strong>${escapeHtml(getMemberDisplayName())}</strong></div>
-            <div style="color:#00FFFF;">k.vance@penumbra-recon.qnt</div>
-            <div style="margin-top:4px;">eWALLET BALANCE: <strong>£${state.mobileAccountBalance}</strong> | BANK: £${state.bankBalance}</div>
-            <div>28D LIMIT: <strong>£${state.monthlyDeposited28d} / £${state.monthlyLimit28d}</strong> (LEFT: £${rem28d})</div>
-            ${state.issuedPin ? `<div style="color:#FFAA00; margin-top:3px;">PIN: <strong>${state.issuedPin}</strong> (${state.pinExpiredFromSystem ? 'EXPIRED' : (state.pinConsumedOnce ? 'USED ONCE — 30m CYCLE' : 'UNUSED — 30m ON UNLOCK')})</div>` : ''}
-          </div>
-          ${state.slotUnlocked && state.checkedInAsMember ? `
-            <button class="pen-os-btn cyan-btn" onclick="penumbraPushToSlot(25)">📲 PUSH £25 FROM eWALLET TO SLOT</button>
-          ` : ''}
-          <button class="pen-os-btn" ${state.limitLocked28d ? 'disabled' : ''} onclick="setPenumbraScreen('limits')">
-            ${state.limitLocked28d ? 'SET MONTHLY LIMIT (LOCKED 28 DAYS)' : 'SET MONTHLY LIMIT'}
-          </button>
-          <button class="pen-os-btn" onclick="setPenumbraScreen('deposit')">TOP UP VIA BANKING APP</button>
-          <button class="pen-os-btn" onclick="setPenumbraScreen('history')">TRANSACTION LOG</button>
-          <button class="pen-os-btn" ${alreadyCheckedIn ? 'disabled' : ''} onclick="checkInViaPenumbraWifi()">
-            ${alreadyCheckedIn ? '✅ CHECKED IN (STORE WI-FI)' : '📍 CHECK IN TO VENUE (STORE WI-FI)'}
-          </button>
-          <button class="pen-os-btn" onclick="setPenumbraScreen('chat')">LIVE COMMS</button>
-          <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">SATSE SELF-EXCLUSION PORTAL</button>
-          <button class="pen-os-btn cyan-btn" onclick="activatePersistentQrPhone()">CONTINUE ▶</button>
-        `;
+        if (isIdentityExcluded()) {
+          screenHtml = `
+            <div class="pen-profile-card" style="border-color:#ff3b30; color:#ff8877;">
+              <div>STATUS: <strong>SELF-EXCLUDED (${escapeHtml(state.satseDuration)})</strong></div>
+              <div style="margin-top:4px;">ACCOUNT LOCKED — S.A.S.E PORTAL ONLY.</div>
+            </div>
+            <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">S.A.S.E SELF-EXCLUSION PORTAL</button>
+          `;
+        } else {
+          const rem28d = Math.max(0, state.monthlyLimit28d - state.monthlyDeposited28d);
+          const alreadyCheckedIn = Boolean(state.checkedInAsMember && state.checkedIn);
+          screenHtml = `
+            <div class="pen-profile-card">
+              <div>NAME: <strong>${escapeHtml(getMemberDisplayName())}</strong></div>
+              <div style="color:#00FFFF;">k.vance@penumbra-recon.qnt</div>
+              <div style="margin-top:4px;">eWALLET BALANCE: <strong>£${state.mobileAccountBalance}</strong> | BANK: £${state.bankBalance}</div>
+              <div>28D LIMIT: <strong>£${state.monthlyDeposited28d} / £${state.monthlyLimit28d}</strong> (LEFT: £${rem28d})</div>
+              ${state.issuedPin ? `<div style="color:#FFAA00; margin-top:3px;">PIN: <strong>${state.issuedPin}</strong> (${state.pinExpiredFromSystem ? 'EXPIRED' : (state.pinConsumedOnce ? 'USED ONCE — 30m CYCLE' : 'UNUSED — 30m ON UNLOCK')})</div>` : ''}
+            </div>
+            ${state.slotUnlocked && state.checkedInAsMember ? `
+              <button class="pen-os-btn cyan-btn" onclick="penumbraPushToSlot(25)">📲 PUSH £25 FROM eWALLET TO SLOT</button>
+            ` : ''}
+            <button class="pen-os-btn" ${state.limitLocked28d ? 'disabled' : ''} onclick="setPenumbraScreen('limits')">
+              ${state.limitLocked28d ? 'SET MONTHLY LIMIT (LOCKED 28 DAYS)' : 'SET MONTHLY LIMIT'}
+            </button>
+            <button class="pen-os-btn" onclick="setPenumbraScreen('deposit')">TOP UP VIA BANKING APP</button>
+            <button class="pen-os-btn" onclick="setPenumbraScreen('history')">TRANSACTION LOG</button>
+            <button class="pen-os-btn" ${alreadyCheckedIn ? 'disabled' : ''} onclick="checkInViaPenumbraWifi()">
+              ${alreadyCheckedIn ? '✅ CHECKED IN (STORE WI-FI)' : '📍 CHECK IN TO VENUE (STORE WI-FI)'}
+            </button>
+            <button class="pen-os-btn" onclick="setPenumbraScreen('chat')">LIVE COMMS</button>
+            <button class="pen-os-btn amber-btn" onclick="setPenumbraScreen('satse')">S.A.S.E SELF-EXCLUSION PORTAL</button>
+            <button class="pen-os-btn cyan-btn" onclick="activatePersistentQrPhone()">CONTINUE ▶</button>
+          `;
+        }
       } else if (scr === 'limits') {
         screenHtml = `
           <h3 style="text-align:center; margin-bottom:8px;">MONTHLY LIMIT (28 DAYS)</h3>
@@ -6145,7 +6196,7 @@
         ];
         const navHtml = `
           <div style="text-align:center; font-size:0.7rem; font-weight:bold; color:#FFAA00; margin-bottom:6px;">
-            S.A.T.S.E. // SELF-ACCESS TO SELF-EXCLUSION
+            S.A.S.E // SELF-ACCESS TO SELF-EXCLUSION
           </div>
           <div class="satse-nav">
             ${tabs.map(([id, label]) => `<button class="${t === id ? 'active' : ''}" onclick="switchSatseTab('${id}')">${label}</button>`).join('')}
@@ -6201,7 +6252,7 @@
             <div class="satse-box" style="max-height:150px; overflow-y:auto;">
               ${state.satseHistory.length
                 ? state.satseHistory.map(h => `<div><b>${escapeHtml(h.action)}:</b> ${escapeHtml(h.details)} (${h.date})</div>`).join('')
-                : '<div>No SATSE events recorded yet.</div>'}
+                : '<div>No S.A.S.E events recorded yet.</div>'}
             </div>
           `;
         } else if (t === 'track') {
@@ -6235,7 +6286,7 @@
         } else if (t === 'freedom') {
           secHtml = `
             <div class="satse-box">
-              Self-Access to Self-Exclusion (S.A.T.S.E.) locks access across all connected Penumbra terminals, reception desks, and linked identities immediately.
+              Self-Access to Self-Exclusion (S.A.S.E) locks access across all connected Penumbra terminals, reception desks, and linked identities immediately.
             </div>
           `;
         }
@@ -6243,7 +6294,7 @@
         screenHtml = `
           ${navHtml}
           ${secHtml}
-          <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('dashboard')">BACK TO DASHBOARD</button>
+          <button class="pen-os-btn" style="border-color:#444;color:#888;" onclick="setPenumbraScreen('${isIdentityExcluded() ? 'lockdown' : 'dashboard'}')">BACK</button>
         `;
       } else if (scr === 'contacts') {
         screenHtml = `
@@ -6287,7 +6338,7 @@
             ${wifiStatusHtml}
           </div>
           ${screenHtml}
-          <div class="phone-home-bar" title="Phone Home" onclick="setPenumbraScreen(getActivePhone().lockedFromSelfExclusion ? 'lockdown' : 'phoneHome')"></div>
+          <div class="phone-home-bar" title="Phone Home" onclick="setPenumbraScreen(getActivePhone().lockedFromSelfExclusion || isIdentityExcluded() ? 'lockdown' : 'phoneHome')"></div>
         </div>
       `;
     }
@@ -6478,6 +6529,9 @@
     }
 
     function renderBarberShopModal(el) {
+      const revealRemoveHat = state.hasRealisedHatGlassesPenalty && state.hasLowCap;
+      const revealRemoveGlasses = state.hasRealisedHatGlassesPenalty && state.hasSunglasses;
+
       el.innerHTML = `
         <div class="info-box">
           <strong>Barber ("Sharp Cuts"):</strong> "Take a seat mate—want a fresh hair colour, a different jacket, or a cap &amp; shades?"<br/>
@@ -6487,6 +6541,8 @@
         <button class="action-btn-full amber" onclick="applyDisguise('jacket')">🧥 Swap to Crimson Street Jacket (£20)</button>
         <button class="action-btn-full secondary" onclick="applyDisguise('cap')">🧢 ${state.hasLowCap ? 'Remove' : 'Put On'} Low Baseball Cap (£10)</button>
         <button class="action-btn-full secondary" onclick="applyDisguise('shades')">🕶️ ${state.hasSunglasses ? 'Remove' : 'Put On'} Dark Sunglasses (£10)</button>
+        ${revealRemoveHat ? `<button class="action-btn-full danger" onclick="state.hasLowCap=false; syncPlayerAppearance(); closeModal(); showToast('🧢 Removed hat at the barber.');">🧢 Remove Hat</button>` : ''}
+        ${revealRemoveGlasses ? `<button class="action-btn-full danger" onclick="state.hasSunglasses=false; syncPlayerAppearance(); closeModal(); showToast('🕶️ Removed glasses at the barber.');">🕶️ Remove Glasses</button>` : ''}
       `;
     }
 
@@ -6519,7 +6575,7 @@
         return;
       }
       const activePhone = getActivePhone();
-      if (isIdentityExcluded() && activePhone.lockedFromSelfExclusion) {
+      if (isIdentityExcluded() || activePhone.lockedFromSelfExclusion) {
         openPenumbraPhoneModal('lockdown');
       } else if (state.webLoggedIn && state.isRegisteredMember && state.webAccount) {
         openPenumbraPhoneModal('dashboard');
@@ -6830,6 +6886,10 @@
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
 
+      if (state.hatGlassesLockoutTimer > 0) {
+        state.hatGlassesLockoutTimer = Math.max(0, state.hatGlassesLockoutTimer - dt);
+      }
+
       const modalOpen = document.getElementById('modalBackdrop').classList.contains('open');
       const dialogueOpen = document.getElementById('rpgDialogueBackdrop').classList.contains('open');
       const cameraLockedMode = state.kioskStage === 'lookLeft' || state.kioskStage === 'lookRight';
@@ -6881,7 +6941,7 @@
           if (input.turnRight) player.rotation.y -= turnSpeed * dt;
 
           const moveDir = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
-          if (moveDir !== 0) {
+          if (moveDir !== 0 && state.hatGlassesLockoutTimer <= 0) {
             moving = true;
             if (state.seatedAtSlot) {
               state.seatedAtSlot = null;
