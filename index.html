@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pin-Protected Slots™ — Customer High-Street &amp; Venue Simulation</title>
+  <title>Pin-Protected Slots — Customer High-Street &amp; Venue Simulation</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     /* ==========================================================================
@@ -1069,7 +1069,7 @@
   <!-- CUSTOMER START OVERLAY -->
   <div class="start-overlay" id="startOverlay">
     <div class="start-card">
-      <h1>Pin-Protected Slots™</h1>
+      <h1>Pin-Protected Slots</h1>
       <button class="mode-start-btn customer" onclick="startCustomerSession()">Play as customer</button>
     </div>
   </div>
@@ -1282,7 +1282,7 @@
 
       satseDuration: '1 Year',
       satseExpiryStr: '',
-      satseCustomVenues: ['PIN-Protected Slots™ High Street', 'Current System', 'Lucky Star Arcade'],
+      satseCustomVenues: ['Pin-Protected Slots High Street', 'Current System', 'Lucky Star Arcade'],
       satseHistory: [],
       satseTrack: [],
       satseSupportMsgs: [],
@@ -3047,7 +3047,7 @@
     southApron.receiveShadow = true;
     scene.add(southApron);
 
-    // NORTH VENUE: PIN-PROTECTED SLOTS™ (Z = 0 to -30)
+    // NORTH VENUE: Pin-Protected Slots (Z = 0 to -30)
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 33), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.72 }));
     carpet.rotation.x = -Math.PI / 2;
     carpet.position.set(0, 0.02, -6);
@@ -3096,7 +3096,7 @@
     const mainSign = new THREE.Mesh(
       new THREE.BoxGeometry(19.5, 2.5, 0.3),
       new THREE.MeshBasicMaterial({
-        map: makeBannerTexture('PIN-PROTECTED SLOTS™', 'PENUMBRA OS WI-FI • CAMERA KIOSK • PIN SLOTS', '#090d16', '#10b981', '#6ee7b7', '#38bdf8')
+        map: makeBannerTexture('Pin-Protected Slots', 'PENUMBRA OS WI-FI • CAMERA KIOSK • PIN SLOTS', '#090d16', '#10b981', '#6ee7b7', '#38bdf8')
       })
     );
     mainSign.position.set(0, 7.3, 0.65);
@@ -4364,7 +4364,7 @@
         optionsHtml = `
           <div class="terms-scroll-box">
             <strong>STATUTORY &amp; VENUE SELF-EXCLUSION UNDERTAKING (T&amp;Cs):</strong><br/>
-1. By signing below, I request immediate self-exclusion for <strong>${escapeHtml(state.pendingExclusionDuration)}</strong> across PIN-Protected Slots™ and linked S.A.S.E terminals.<br/>
+1. By signing below, I request immediate self-exclusion for <strong>${escapeHtml(state.pendingExclusionDuration)}</strong> across Pin-Protected Slots and linked S.A.S.E terminals.<br/>
 2. I acknowledge that my exclusion status and linked identity marker are shared with authorised safety/exclusion registries and cannot be reversed early.<br/>
 3. Any subsequent attempt to re-register—including using a replacement or newly purchased handset—will be flagged as a self-excluded match.<br/>
 4. Any remaining member eWallet balance is handled strictly within account rules and is never converted into cash vouchers.
@@ -4491,7 +4491,7 @@
 
       box.innerHTML = `
         <div class="rpg-speaker-row">
-          <span class="rpg-speaker-name">🛡️ Receptionist — Pin-Protected Slots™</span>
+          <span class="rpg-speaker-name">🛡️ Receptionist — Pin-Protected Slots</span>
           <button class="rpg-exit-btn" onclick="closeRpgDialogue()">[ESC] Leave</button>
         </div>
         <div class="rpg-npc-speech">${state.rpgReplyText}</div>
@@ -5262,7 +5262,7 @@
     function renderDaveFaceToFaceModal(el) {
       el.innerHTML = `
         <div class="info-box">
-          <strong>🧔🏽 Dave (Outside PIN-PROTECTED SLOTS™):</strong><br/>
+          <strong>🧔🏽 Dave (Outside Pin-Protected Slots):</strong><br/>
           "I’m here like I said, though I’m still not thrilled about this. You sure you want me to go check in at the kiosk and unlock a back-wall slot for you?"
         </div>
         <button class="action-btn-full amber center" onclick="sendDaveInsideToUnlock()">
@@ -5299,7 +5299,7 @@
           state.davePhase = 'comingOutside';
           buddyNpc.visible = true;
           buddyNpc.position.set(-14.0, 0, 5.2);
-          showToast('🧔🏽 Dave is walking up outside PIN-PROTECTED SLOTS™!');
+          showToast('🧔🏽 Dave is walking up outside Pin-Protected Slots!');
         }
       }
 
@@ -5705,7 +5705,7 @@
       const activePhone = getActivePhone();
       if (!isInStoreWifiRange()) {
         sfxBlocked();
-        showToast('📵 Walk closer to PIN-PROTECTED SLOTS™ to connect to Store Wi-Fi.');
+        showToast('📵 Walk closer to Pin-Protected Slots to connect to Store Wi-Fi.');
         return;
       }
       if (isIdentityExcluded()) {
