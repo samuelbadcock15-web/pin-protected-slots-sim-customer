@@ -1083,6 +1083,7 @@
 
     <div class="hud-card">
       <div class="pin-status-badge" id="hudPinBadge">🔒 NO PIN</div>
+      <button class="hud-pill-btn" type="button" onclick="openPenumbraPhoneModal()">📱 Phone</button>
     </div>
   </header>
 
@@ -3751,11 +3752,10 @@
       grp.add(pocketWalletGrp);
 
       const pocketPhoneHit = new THREE.Mesh(
-        new THREE.BoxGeometry(0.32, 0.38, 0.24),
+        new THREE.BoxGeometry(0.52, 0.52, 0.36),
         new THREE.MeshBasicMaterial({ visible: false })
       );
-      pocketPhoneHit.position.set(0.18, 0.98, 0.24);
-      pocketPhoneHit.visible = false;
+      pocketPhoneHit.position.set(0.18, 0.98, 0.26);
       grp.add(pocketPhoneHit);
 
       const pocketPhoneGrp = new THREE.Group();
@@ -3776,7 +3776,7 @@
       pocketPhoneGrp.add(pocketPhoneGlow);
 
       grp.add(pocketPhoneGrp);
-      return { grp, torso, headPivot, hair, capGroup, glasses, lLegP, rLegP, lArmP, rArmP, phoneHolder, jMat, hMat, eMat, markMesh, pocketWalletGrp, walletHit, pocketPhoneGrp, pocketPhoneHit };
+      return { grp, torso, headPivot, hair, capGroup, glasses, lLegP, rLegP, lArmP, rArmP, phoneHolder, jMat, hMat, eMat, markMesh, pocketWalletGrp, walletHit, pocketPhoneGrp, pocketPhoneHit, pocketPhoneBody };
     }
 
     const playerRig = createCharacterMesh({
@@ -3795,6 +3795,9 @@
     playerRig.pocketPhoneHit.visible = true;
     registerInteractable(playerRig.walletHit, { interactType: 'wallet' });
     registerInteractable(playerRig.pocketPhoneHit, { interactType: 'phone' });
+    if (playerRig.pocketPhoneBody) {
+      registerInteractable(playerRig.pocketPhoneBody, { interactType: 'phone' });
+    }
     player.position.set(0, 0, 7.5);
     scene.add(player);
 
@@ -3939,16 +3942,29 @@
       camYawOffset -= dx * 0.0065;
       camPitch = Math.max(0.05, Math.min(0.75, camPitch + dy * 0.005));
     });
+    let tapStart = { x: 0, y: 0 }, touchJustEnded = false;
+
     window.addEventListener('mouseup', (e) => {
+      if (touchJustEnded) {
+        dragging = false;
+        return;
+      }
       if (dragging && dragDist < 8) tapSelect3D(e.clientX, e.clientY);
       dragging = false;
     });
 
-    let tapStart = { x: 0, y: 0 };
-    canvas.addEventListener('touchstart', (e) => { tapStart = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY }; }, { passive: true });
+    canvas.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      tapStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+
     canvas.addEventListener('touchend', (e) => {
       const t = e.changedTouches[0];
-      if (Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) < 14) tapSelect3D(t.clientX, t.clientY);
+      if (Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) < 22) {
+        touchJustEnded = true;
+        tapSelect3D(t.clientX, t.clientY);
+        setTimeout(() => { touchJustEnded = false; }, 350);
+      }
     }, { passive: true });
 
     function handleReceptionPcAlertTap(hit) {
@@ -5463,6 +5479,8 @@
         activePhone.screen = targetScreen;
       } else if (activePhone.lockedFromSelfExclusion || isIdentityExcluded()) {
         activePhone.screen = 'lockdown';
+      } else if (!activePhone.screen) {
+        activePhone.screen = 'phoneHome';
       }
       openModal('phone');
       playerRig.rArmP.rotation.x = 1.65;
