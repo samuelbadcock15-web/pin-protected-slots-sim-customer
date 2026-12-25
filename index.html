@@ -3959,13 +3959,17 @@
     }, { passive: true });
 
     canvas.addEventListener('touchend', (e) => {
+      if (document.getElementById('modalBackdrop').classList.contains('open')) return;
+      if (document.getElementById('rpgDialogueBackdrop').classList.contains('open')) return;
+
       const t = e.changedTouches[0];
       if (Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) < 22) {
+        e.preventDefault();
         touchJustEnded = true;
         tapSelect3D(t.clientX, t.clientY);
-        setTimeout(() => { touchJustEnded = false; }, 350);
+        setTimeout(() => { touchJustEnded = false; }, 400);
       }
-    }, { passive: true });
+    }, { passive: false });
 
     function handleReceptionPcAlertTap(hit) {
       if (!state.matAlertActive) {
@@ -5503,6 +5507,7 @@
       const titleEl = document.getElementById('modalTitle');
       const bodyEl = document.getElementById('modalBody');
       backdrop.classList.add('open');
+      modalOpenedAt = Date.now();
 
       if (type === 'portal') {
         titleEl.innerHTML = '📱 PENUMBRA OS // S.A.S.E SELF-EXCLUSION PORTAL';
@@ -6835,11 +6840,14 @@
       `;
     }
 
+    let modalOpenedAt = 0;
+
     function closeModal() {
       document.getElementById('modalBackdrop').classList.remove('open');
     }
 
     function closeModalOnBackdrop(e) {
+      if (Date.now() - modalOpenedAt < 280) return;
       if (e.target === document.getElementById('modalBackdrop')) closeModal();
     }
 
